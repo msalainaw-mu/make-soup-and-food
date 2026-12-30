@@ -125,19 +125,48 @@ async function taste(){
  room.dataset.busy='1'
  document.querySelectorAll('main button').forEach(b=>b.disabled=true)
  $('speech').textContent='Mmm…'
- const spoon=room.querySelector('.utensil')
- const rect=room.getBoundingClientRect(),mouth=$('guest').getBoundingClientRect()
- let target=mouth.top+mouth.height*.65-rect.top
- spoon.innerHTML='🥄'+plating(s.food,true)
- let motion=spoon.animate([{left:'16%',top:'54%'},{left:'44%',top:'72%',transform:'rotate(-30deg)',offset:.4},{left:'48%',top:target-20+'px',transform:'rotate(12deg) scale(.7)'}],{duration:860,fill:'forwards'})
+ const fork=room.querySelector('.fork')
+ const start=fork.getBoundingClientRect(),mouth=$('guest').getBoundingClientRect()
+ const dish=room.querySelector('#meal .finished').getBoundingClientRect()
+ const reach=(x,y)=>'translate('+(x-start.left-start.width/2)+'px,'+(y-start.top-14)+'px)'
+ fork.style.rotate='none'
+ const motion=fork.animate([{transform:'none'},{transform:reach(dish.left+dish.width/2,dish.top+dish.height/2),offset:.4},{transform:reach(mouth.left+mouth.width/2,mouth.top+mouth.height*.65)}],{duration:860,fill:'forwards'})
+ setTimeout(()=>{if(room.isConnected)fork.insertAdjacentHTML('beforeend',plating(s.food,true))},340)
  await motion.finished
  if(!room.isConnected)return
- spoon.innerHTML='🥄';motion.reverse()
+ fork.querySelector('.finished')?.remove();motion.reverse()
  room.classList.add('chewing')
  await new Promise(resolve=>setTimeout(resolve,900))
  if(room.isConnected)verdict()
 }
+function ratingSound(q){
+ if((q!==1&&q!==5)||s.muted||document.hidden||!window.AudioContext)return
+ playMusic()
+ const start=audio.currentTime+.025
+ function chime(hz,delay,length,end,level){
+  const t=start+delay,o=audio.createOscillator(),g=audio.createGain()
+  o.type=q===5?'sine':'triangle'
+  o.frequency.setValueAtTime(hz,t)
+  o.frequency.exponentialRampToValueAtTime(end,t+length*.8)
+  g.gain.setValueAtTime(.0001,t)
+  g.gain.linearRampToValueAtTime(level,t+.018)
+  g.gain.exponentialRampToValueAtTime(.0001,t+length)
+  o.connect(g).connect(audio.destination)
+  o.start(t);o.stop(t+length)
+ }
+ if(q===5){
+  ;[523,659,784,1047,1319,1568].forEach((hz,i)=>{
+   chime(hz,i*.094,.87,hz,.115)
+   chime(hz*2,i*.094,.4,hz*2,.024)
+  })
+ }else{
+  chime(349,0,.32,287,.14)
+  chime(277,.23,.34,220,.14)
+  chime(207,.46,.75,98,.17)
+ }
+}
 function react(q){
+ ratingSound(q)
  const guest=$('guest')
  guest.classList.add(q>3?'delighted':q<3?'dislike':'nod')
  $('speech').animate([{transform:'scale(.55)'},{transform:'scale(1.06)'},{transform:'none'}],340)
@@ -180,33 +209,64 @@ const mealNames=['Butter steak','Garden soup','Seafood noodles','Forest roast','
 function matchingRecipe(items){
  return recipeBook().find(([,ids,t])=>s.tool===tools[t]&&ids.length===items.length&&ids.every(id=>items.includes(id)))
 }
-function finishedMeal(items){
+// Only use a complete illustration when its featured foods match the order.
+// In particular the original mixed-seafood tile contains shrimp, even for fish noodles.
+function mealTitle(items){
  const recipe=matchingRecipe(items)
- if(recipe)return mealNames.indexOf(recipe[0])
- const has=(...ids)=>ids.some(id=>items.includes(id))
- const pot=s.tool===tools[0],oven=s.tool===tools[2]
- const meat=has(22,23,24,28),sea=has(17,18,19,20,21)
- if(!meat&&!sea&&!has(0,1,2,3,4,5,6,7)){
-  if(has(11)&&has(12))return 8
-  if(has(12,26))return has(9)&&!has(25)?9:14
-  if(has(11,25,27))return 4
-  if(has(9,14))return 9
- }
- if(has(7))return has(18)?6:2
- if(pot){
-  if(meat)return 15
-  if(sea)return 12
-  if(has(3))return 5
-  return has(0,1,2,4,5,6)?1:12
- }
- if(has(28,23))return sea?7:0
- if(meat)return 3
- if(sea)return has(18)&&!has(17)?6:13
- return oven?11:10
+ if(recipe)return recipe[0]
+ const parts=mainFoods(items)
+ const label=parts.map(i=>names[i]).slice(0,2).join(' & ')
+ if(!label&&!items.includes(7))return [...new Set(items)].map(i=>names[i]).join(' & ')+' mix'
+ if(items.includes(7))return (parts.length?names[parts[0]]+' ':'')+'Noodles'
+ if(parts.length===1&&parts[0]>=25&&parts[0]<=27)return label
+ if(s.tool===tools[0])return label+' soup'
+ return (s.tool===tools[2]?'Baked ':'Pan-fried ')+label
+}
+function mainFoods(items){
+ return [...new Set(items.filter(i=>i<=6||i===11||i===12||i===16||i>=17))].sort((a,b)=>Number(b>=17)-Number(a>=17))
+}
+function mealTile(n){
+ return 'background-image:url(meals.png);background-size:400% 400%;background-position:'+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%'
 }
 function plating(items,cooked){
  if(!cooked)return items.map((id,index)=>foodArt(id,false,s.chopped[index]?3:0)).join('')
- const n=finishedMeal(items)
- const liquid=[1,5,12,15].includes(n)?' liquid':''
- return '<span class="finished'+liquid+'" role="img" aria-label="'+mealNames[n]+'" style="background-position:'+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%"></span>'
+ const title=mealTitle(items),recipe=matchingRecipe(items),parts=mainFoods(items)
+ const noodles=items.includes(7)
+ let tile=recipe?mealNames.indexOf(recipe[0]):-1
+ // The seafood noodle recipe uses fish. Build it from the actual ingredients.
+ if(tile===2)tile=-1
+ if(tile<0&&!noodles&&s.tool!==tools[0]&&parts.length===1){
+  if(parts[0]===17)tile=13
+  if(parts[0]===28&&items.includes(10))tile=0
+ }
+ const soup=tile>=0?[1,5].includes(tile):s.tool===tools[0]&&!noodles&&!parts.some(i=>[25,26,27].includes(i))
+ let style='',layers=''
+ if(tile>=0)style=mealTile(tile)
+ else{
+  const broth=items.includes(0)?'#c54419':items.includes(8)?'#f7deac':items.includes(15)?'#915120':'#efa438'
+  if(soup)style='border-radius:50%;background:radial-gradient(ellipse at 40% 30%,#fff8ce88,transparent 55%),'+broth+';box-shadow:inset 0 0 8px #803502aa;overflow:hidden'
+  const layer=(id,x,y,size,turn)=>{
+   const artwork=id===17?'<span class="fillet" style="'+mealTile(13)+'"></span>':foodArt(id,true)
+   return '<span class="topping" data-food="'+id+'" style="left:'+x+'%;top:'+y+'%;width:'+size+'%;height:'+size+'%;transform:translate(-50%,-50%) rotate('+turn+'deg)">'+artwork+'</span>'
+  }
+  if(noodles)layers+=layer(7,50,50,99,0)
+  if(parts.length){
+   const sides=parts.slice(1)
+   sides.forEach((id,k)=>{
+    const a=k*2*Math.PI/sides.length+.65
+    layers+=layer(id,50+28*Math.cos(a),50+27*Math.sin(a),sides.length>3?32:44,k*21-12)
+   })
+   layers+=layer(parts[0],sides.length===1?42:50,sides.length===1?44:50,sides.length?64:noodles||soup?76:98,-6)
+  }else if(!noodles){
+   // Show loose seasonings and sauces instead of the pantry containers.
+   const colors={8:'#fffaf0',9:'#f6e6c4',10:'#ffd24a',13:'#fff',14:'#fff7dd',15:'#6e3018'}
+   const shades=items.map(i=>colors[i])
+   if(!soup)style='border-radius:50%;background:radial-gradient(ellipse at 45% 32%,'+shades.join(',')+',#d4ad7e);transform-origin:center'
+   for(let j=0;j<56;j++){
+    const a=j*2.4,r=43*Math.sqrt(j/56)
+    layers+='<i style="position:absolute;left:'+(48+Math.cos(a)*r)+'%;top:'+(47+Math.sin(a)*r)+'%;width:5%;height:5%;background:'+shades[j%shades.length]+';box-shadow:0 1px 2px #70411755;rotate:'+j*37+'deg"></i>'
+   }
+  }
+ }
+ return '<span class="finished composed'+(soup?' liquid':'')+'" role="img" aria-label="'+title+'" style="'+style+'">'+layers+'</span>'
 }

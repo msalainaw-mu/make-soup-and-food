@@ -8,6 +8,14 @@ button:hover{transform:rotate(-2deg) translateY(-3px);background:#ffe5a8}button:
 .green,.selected{background:#99e1c1}.red{background:#ff9279}
 #cover{position:relative;height:100dvh;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#ffe7c4 0 16px,#fff1cf 16px 32px)}
 #cover footer{position:absolute;bottom:2.2%;left:50%;transform:translateX(-50%);font-size:clamp(11px,1.1vw,15px);color:#6b4130;white-space:nowrap;text-shadow:0 1px 2px #fff9e5}
+.news{position:absolute;left:1%;top:1%;background:#fff2bd}
+dialog:has(.festival){width:min(92vw,450px);padding:7px;background:#ffe3a1}
+.festival{border-radius:22px;padding:22px 10px;background:radial-gradient(ellipse at top,#ffdf92,#fff7db 64%);border:2px dashed #bd603c}
+.festival h2{color:#ac3e2d;font-size:clamp(24px,5vw,34px)}
+.festival small{letter-spacing:2px;text-transform:uppercase}
+.fireworks{font-size:44px;color:#e58428;animation:bob 1s infinite alternate}
+@media(max-width:490px){#cover footer{bottom:58px}#book{margin-bottom:190px}}
+@media(max-height:440px){#cover footer{bottom:2px;font-size:10px}#choices{top:51%;gap:0}#choices button{margin:3px}}
 #book{width:min(100%,177.78dvh);aspect-ratio:16/9;background:center/100% 100% url(title.png);position:relative;container-type:inline-size}
 #choices{position:absolute;top:56%;width:100%;display:grid;justify-items:center;gap:1cqw}
 #choices button{font-size:2.15cqw;padding:.85cqw 3cqw;border-radius:5cqw;border-width:.24cqw;box-shadow:0 .42cqw #74432e,inset 0 .3cqw #fff6}
@@ -83,8 +91,16 @@ h1,h2,h3{font-weight:650}
 .soup #food .finished.liquid{width:133%;flex-shrink:0;height:135%}
 
 
-.utensil .finished{position:absolute;left:0;top:0;width:56%;aspect-ratio:1}
-.utensil{position:absolute;bottom:37%;font-size:clamp(33px,6cqw,65px);animation:bob .7s infinite alternate}
+.utensil .finished{position:absolute;left:0;top:0;width:100%;aspect-ratio:1}
+.finished.composed{position:relative;background:none}
+.setting .finished.composed,.utensil .finished.composed{position:absolute}
+.topping{position:absolute;display:block;filter:drop-shadow(0 2px 2px #512b2166)}
+.topping .fillet,.composed .topping .ingredient,#food .composed .topping .ingredient,.utensil .composed .topping .ingredient{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.utensil{position:absolute;bottom:32%;width:clamp(31px,5cqw,49px);animation:bob .7s infinite alternate;z-index:1}
+.fork{right:calc(50% + min(16%,13vw,137px));rotate:-12deg}
+.knife{left:calc(50% + min(16%,13vw,137px));rotate:12deg}
+@media(max-width:620px){.fork{right:calc(50% + 71px)}.knife{left:calc(50% + 71px)}}
+.utensil svg{width:100%}
 @media(max-width:620px){.tile{width:45%}#guest{width:min(48%,160px)}#speech{width:72%;top:2%;right:6%;border-radius:22px 22px 22px 4px}#room{height:360px}#meal{width:min(46%,175px)}.scene{background-size:145% 300%}}
 #music{position:fixed;right:6px;bottom:8px;z-index:4;background:#ffefbb;padding:6px 12px;font-size:15px}
 main{padding-bottom:62px}
@@ -100,7 +116,7 @@ main{padding-bottom:62px}
 
 
 
-#room[data-busy] .utensil:first-of-type{z-index:3;animation:none;bottom:auto}
+#room[data-busy] .fork{z-index:3;animation:none;rotate:none}
 .utensil .ingredient{position:absolute;left:0;top:0;width:55%}
 .eyes,.mouth{transform-box:fill-box;transform-origin:center}
 .eyes{animation:blink 3.5s infinite}
@@ -124,7 +140,7 @@ main{padding-bottom:62px}
 #room.party:before{content:"";position:absolute;inset:0 0 auto;height:8%;background:repeating-linear-gradient(90deg,#f98f86 0 5%,#ffd566 5% 10%,#86d6c1 10% 15%);mask:conic-gradient(from 330deg at 50% 100%,black 60deg,transparent 0) 0 0/5% 100%}
 #room.party:after{content:"🎈🎈";position:absolute;left:2%;top:22%;font-size:clamp(25px,5cqw,52px);animation:bob 1s infinite alternate}
 </style>
-<button id="music" onclick="toggleMusic()" aria-label="Background music"></button><div id="app"></div><dialog id="modal"></dialog><div id="toast" hidden></div>
+<button id="music" onclick="toggleMusic()" aria-label="Music and sound effects"></button><div id="app"></div><dialog id="modal"></dialog><div id="toast" hidden></div>
 <script>
 const $=id=>document.getElementById(id), app=$('app'), modal=$('modal')
 let s={perks:{},chopped:[],eggs:0,tokens:0,gems:0,owned:[],decor:{},bag:[],food:[],dish:0,tool:'Soup pot',tester:0,count:0,actions:[],...JSON.parse(localStorage.getItem('muSoup1')||'{}')}
@@ -133,7 +149,17 @@ function note(msg){clearTimeout(timer);$('toast').textContent=msg;$('toast').hid
 function save(){try{localStorage.setItem('muSoup1',JSON.stringify(s))}catch{note('Storage full. Progress is only saved for this session.')}}
 function btn(label,fn,c=''){return '<button class="'+c+'" onclick="'+fn+'">'+label+'</button>'}
 function pop(title,html){modal.innerHTML='<h2>'+title+'</h2>'+html+'<p>'+btn('Close','modal.close()','green')+'</p>';modal.showModal()}
-function home(){$('toast').hidden=true;app.innerHTML='<div id=cover><div id=book><div id=choices>'+btn('Start Cooking!','choose()','red')+btn('How to Play','help()','green')+'</div></div><footer>Created by Alaina @ copyrights</footer></div>'}
+function announcement(){
+ modal.innerHTML=`<section class="festival"><div aria-hidden="true" class="fireworks">✦ 🎆 ✦</div>
+ <small>Festival news</small><h2>The New Year Festival<br>is now open!</h2>
+ <p>Celebrate with the New Year Fun plate.</p>
+ ${btn('Use festive plate','modal.close();pick(8)','red')} ${btn('Close','modal.close()')}</section>`
+ modal.showModal()
+}
+function home(){
+ $('toast').hidden=true
+ app.innerHTML='<div id=cover><div id=book><div id=choices>'+btn('Start Cooking!','choose()','red')+btn('How to Play','help()','green')+'</div></div>'+btn('🎆 News','announcement()','news')+'<footer>Created by Alaina @ copyrights<br>V.1.0.0 · Last updated December 30, 2026</footer></div>'
+}
 function help(){pop('How to play','<p>1. Pick a bowl or plate, or paint your own.</p><p>2. Tap or drag food to your cookware. Tap the cutting board, pick food, then tap three times to chop. Try a recipe from the menu or invent something wild!</p><p>3. Visit the aquarium or forest for fresh ingredients. There’s no timer.</p><p>4. Cook, serve and tap Taste it! Your tester gives stars, eggs and tokens. Trade them for diamonds or visit the shops!</p>Progress saves automatically on this browser.')}
 const dishes=['Ocean Prime','Christmas Bells','Dusty Rust','Flowery Nature','Flowery Vines','Seaside Waves','Luxury Deluxe','Christmas Power','New Year Fun','Easter Fun','Octagon','Kitchen Plate','My painting']
 const colors=['#83dcd8','#ff8b82','#da976f','#f8b5ce','#abc978','#9cd5ee','#efc768','#93c39b','#ff9583','#dfbcf1','#fed79b','#fffdfa','#fff']
@@ -258,7 +284,7 @@ save()
 
 frame((s.decor.art||'')+' My kitchen '+(s.decor.statue||''),btn('📖 Menu','menu()')+btn('🐟 Aquarium','explore(0)')+btn('🌳 Forest','explore(3)')+btn('🛍️ Shops','shop()')+btn('💎 Diamond shop','boutique()')+btn('Exchange','exchange()')+
 '<div class=kitchen><section class=panel><h2>Pantry</h2>'+item(28)+names.slice(0,13).map((_,i)=>item(i)).join('')+'<h3>Seasonings</h3>'+[13,14,15,16].map(item).join('')+'</section>'+
-'<section class="panel middle" style="background:'+(s.decor.tile||'#ffedd4')+'"><small>'+(s.cooked?'Ready to serve!':'Tap or drag food and tools here')+'</small>'+(s.cooked&&!cooking?readyDish():cookware())+'<b>'+s.tool+' · '+(s.cooked?mealNames[finishedMeal(s.food)]:s.food.length+' / 8')+'</b><br>'+btn('↶ Undo','undo()')+btn('🔥 Cook','cook()','red')+btn('Serve!','serve()','green')+'<small>'+s.actions.join(' · ')+'</small>'+btn((s.cooked?'Change dish · ':dish(s.dish))+dishes[s.dish],'choose()')+'</section>'+
+'<section class="panel middle" style="background:'+(s.decor.tile||'#ffedd4')+'"><small>'+(s.cooked?'Ready to serve!':'Tap or drag food and tools here')+'</small>'+(s.cooked&&!cooking?readyDish():cookware())+'<b>'+s.tool+' · '+(s.cooked?mealTitle(s.food):s.food.length+' / 8')+'</b><br>'+btn('↶ Undo','undo()')+btn('🔥 Cook','cook()','red')+btn('Serve!','serve()','green')+'<small>'+s.actions.join(' · ')+'</small>'+btn((s.cooked?'Change dish · ':dish(s.dish))+dishes[s.dish],'choose()')+'</section>'+
 '<section class=panel><h2>Kitchen tools</h2>'+tools.map((_,i)=>item(i+30)).join('')+'<h3>My basket</h3>'+([...new Set(s.bag)].map(item).join('')||'Visit the forest, aquarium or dessert shop.')+cup()+board()+'</section></div>')
 document.querySelectorAll('.item').forEach(b=>{
 b.onclick=e=>{if(!e.detail)add(+b.dataset.id)}
@@ -350,8 +376,14 @@ const people=['Bald man','Girl','Professor','Boy','Man','Woman','Ninja','Food cr
 function face(i,q,w){
 let hair=['','#713831','#eee4ce','#cc6937','#4e3431','#803e31','#383244','#47353c','#d5f3ef'][i],skin=['#ffd3ab','#a7613e','#f4b781'][i%3]
 return '<svg width="'+w+'" viewBox="0 0 160 156"><g stroke="#51332c" stroke-width="4" stroke-linejoin="round"><path fill="'+colors[i]+'" d="M22 155Q25 112 80 113Q138 112 138 155"/>'+(i===1||i===5?'<path fill="'+hair+'" d="M20 125Q0 9 80 8Q155 5 141 129Z"/>':'')+'<rect x="22" y="17" width="116" height="110" rx="50" fill="'+skin+'"/>'+(hair?'<path fill="'+hair+'" d="M20 72Q5 5 58 14L52 4L83 10L104 3L101 13Q150 12 140 72L109 40Q85 56 48 48Z"/>':'')+'<g class="eyes" fill="#4b3027"><circle cx="56" cy="77" r="4"/><circle cx="104" cy="77" r="4"/></g><path class="mouth" fill="#fc8d80" d="M68 99Q80 '+(q<3?80:q===3?101:126)+' 92 99Z"/>'+(i===6?'<path fill="#393445" d="M22 86Q80 97 138 86Q127 140 60 126Q30 120 22 86"/>':'')+([2,7,8].includes(i)?'<g fill="none"><circle cx="56" cy="76" r="18"/><circle cx="104" cy="76" r="18"/><path d="M74 76h12"/></g>':'')+(i===7||i===4?'<path fill="#503327" d="M80 90Q67 87 56 99L80 96L104 99Q92 86 80 90"/>':'')+'</g><g fill="#ff816e" opacity=".65"><ellipse cx="42" cy="93" rx="10" ry="5"/><ellipse cx="118" cy="93" rx="10" ry="5"/></g></svg>'}
+function cutlery(){
+ const handle='<rect x="13" y="50" width="14" height="62" rx="7" fill="#ffae82"/><circle cx="20" cy="99" r="2" fill="#fff4cc"/>'
+ const fork='<path d="M5 7v29q0 7 11 10v12h8V46q11-3 11-10V7h-5v24h-7V7h-6v24h-7V7Z"/>'
+ const knife='<path d="M24 58V5Q5 8 6 49L16 54V58Z"/>'
+ return [fork,knife].map((shape,i)=>'<span aria-hidden="true" class="utensil '+(i?'knife':'fork')+'"><svg viewBox="0 0 40 116" fill="#e2eff5" stroke="#633d30" stroke-width="3" stroke-linejoin="round">'+shape+handle+'</svg></span>').join('')
+}
 function room(i,q,speech,food){
-return '<div id="room" class="scene '+(s.perks.party?'party':'')+'"><div id="guest">'+face(i,q,300)+(s.perks.crown?'<span class="royal">👑</span>':'')+'</div><span class="utensil" style="left:16%">🥄</span><span class="utensil" style="right:16%">🍴</span><div id="speech">'+speech+'</div>'+setting(food,true)+'</div>'
+return '<div id="room" class="scene '+(s.perks.party?'party':'')+'"><div id="guest">'+face(i,q,300)+(s.perks.crown?'<span class="royal">👑</span>':'')+'</div>'+cutlery()+'<div id="speech">'+speech+'</div>'+setting(food,true)+'</div>'
 }
 function serve(){
 if(!s.cooked)return note('Cook your food first!')
@@ -366,7 +398,7 @@ let r=matchingRecipe(f)
 let q=salt>1||f.filter(i=>i===16).length>1?1:odd?2:r?5:Math.min(5,new Set(f).size+(s.actions.length?1:0))
 let feedback=review(q,salt>1,odd,f.filter(i=>i===16).length>1)
 let i=s.tester;s.eggs+=q*5;s.tokens+=q*2;s.count++;s.food=[];s.actions=[];s.cooked=false;s.tester=(i+1)%9;save()
-frame(people[i]+'’s verdict',room(i,q,feedback,f)+cup()+'<h2>'+(r?r[0]:mealNames[finishedMeal(f)])+' · '+'⭐'.repeat(q)+'</h2><p>+'+q*5+' 🥚　+'+q*2+' 🎟️</p>'+btn('Cook again','kitchen()','green')+btn('Shops','shop()'));s.chopped=[];save();react(q)}
+frame(people[i]+'’s verdict',room(i,q,feedback,f)+cup()+'<h2>'+(r?r[0]:mealTitle(f))+' · '+'⭐'.repeat(q)+'</h2><p>+'+q*5+' 🥚　+'+q*2+' 🎟️</p>'+btn('Cook again','kitchen()','green')+btn('Shops','shop()'));s.chopped=[];save();react(q)}
 const stock=[
 ['🍰 Strawberry cake','bag',25,15,'eggs'],['🍦 Ice cream','bag',26,7,'eggs'],['🍮 Pudding','bag',27,5,'tokens'],
 ['🌸 Rose checks','wall',1,10,'eggs'],['🫐 Blue checks','wall',2,10,'tokens'],['🍃 Mint checks','wall',3,10,'eggs'],
@@ -383,5 +415,6 @@ function exchange(){pop('Diamond exchange','<p>You have '+s.eggs+' 🥚 and '+s.
 function trade(i){let m=i?'tokens':'eggs',cost=i?50:100;if(s[m]<cost){$('status').textContent='You need '+(cost-s[m])+' more '+m;return}
 s[m]-=cost;s.gems++;save();modal.close();if($('balance'))$('balance').textContent=s.gems+' 💎';document.querySelector('header button:last-child').textContent='🥚 '+s.eggs+'　🎟️ '+s.tokens+'　💎 '+s.gems;note('One new diamond!')}
 home()
+announcement()
 </script>
 <script src="kitchen.js"></script>
