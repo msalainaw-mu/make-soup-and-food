@@ -43,20 +43,81 @@ musicLabel()
 for(const event of ['pointerdown','keydown'])document.addEventListener(event,e=>{if(e.target.id!=='music'&&audio?.state!=='running')playMusic()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audio?.suspend();else if(audio)playMusic()})
 
-const replies=[
- [],
- ['Oh dear! My taste buds are hiding!','Could we add another flavour?','That was a brave experiment!','I think this needs a little help.'],
- ['Hmm… something’s missing.','A little more balance, please!','Interesting! What else could we add?','My tongue is still deciding.'],
- ['This is quite decent!','Pretty good, chef!','That’s a lovely little lunch.','I like it! A tiny tweak and it’ll shine.'],
- ['Delicious! Just one more bite…','You got the flavours just right!','I would order this again!','Mmm, that smells wonderful!'],
- ['Wow, this is amazing!','Five stars! Can I have seconds?','This belongs in a fancy restaurant!','Best meal of my day!']
-]
+// Each guest has two lines per rating, followed by salt, heat and sweet/savoury reactions.
+const greetings=['I want good food!','Ooh! What did you make?','Let’s see what you learned!','Is it my turn yet?','I worked up an appetite!','That smells lovely, chef.','My spoon is ready.','Let the tasting begin.','Time for a taste test!']
+const voices={
+ 'Bald man':[
+  ['Even my eyebrows ran away!','I need a glass of water. Or three.'],
+  ['My belly has a few questions.','My spoon wants a second opinion.'],
+  ['This is quite decent!','That hit the spot.'],
+  ['You put a grin on this old face!','Save me a little for supper.'],
+  ['Wow, this is amazing!','So good I nearly grew hair!'],
+  'I can taste the whole ocean!','My head is steaming!','Is this pudding in disguise?'],
+ Girl:[
+  ['My taste buds are hiding!','Can I swap this for a snack?'],
+  ['My teddy might like it.','I’m still looking for my favourite bit.'],
+  ['I’d pack this for a picnic.','I like the little crunchy bits!'],
+  ['Can I share some with my best friend?','This makes me do a happy dance!'],
+  ['You made my birthday wish come true!','A million sparkly stars for you!'],
+  'That’s saltier than a mermaid’s tears!','My cheeks are on fire!','Did dessert jump into dinner?'],
+ Professor:[
+  ['Back to the drawing board!','A useful lesson in what to change.'],
+  ['A promising first draft.','Let’s revise the seasoning.'],
+  ['A solid pass, chef.','You’ve mastered the basics.'],
+  ['Excellent work on flavour balance!','Top marks for technique.'],
+  ['A masterpiece! Class dismissed!','May I teach this recipe?'],
+  'Lesson one, a pinch of salt will do.','A little less chilli next term.','Two subjects in one lesson!'],
+ Boy:[
+  ['Whoa! I need a timeout!','Can we restart this level?'],
+  ['That was a tricky bite.','One more try, chef!'],
+  ['Pretty good. Level cleared!','I’d eat this after football.'],
+  ['That’s a home run!','Can I have another scoop?'],
+  ['New high score! Best lunch ever!','You win the cooking trophy!'],
+  'That salt just beat me!','Dragon breath unlocked!','A dessert and dinner combo?'],
+ Man:[
+  ['I’ll stick with my sandwich today.','That first bite stopped me cold.'],
+  ['I’d change the seasoning a bit.','Nearly there. Try a simpler mix.'],
+  ['A good lunch for a busy day.','That’ll keep me going till dinner.'],
+  ['I’d queue up for this again.','That’s proper comfort food!'],
+  ['I’d drive across town for this!','I want the recipe right now!'],
+  'Easy on the salt next time.','That chilli packs a punch!','I wasn’t expecting a sweet lunch.'],
+ Woman:[
+  ['Oh dear, let’s try a fresh batch.','My poor taste buds need a rest.'],
+  ['A gentle stir might help.','One flavour is taking over.'],
+  ['What a pleasant little meal.','This would go nicely with tea.'],
+  ['Just like Sunday at home!','You’ve made my evening.'],
+  ['I’m inviting everyone over for this!','That tastes like a warm hug!'],
+  'Just a little pinch next time, dear.','Pass the milk, please!','What a curious sweet surprise.'],
+ Ninja:[
+  ['Retreat! My tongue is under attack!','I must vanish before the next bite.'],
+  ['The flavours are out of formation.','More training, young chef.'],
+  ['Mission complete.','A worthy meal for the road.'],
+  ['Silent spoon. Powerful flavour.','You’ve mastered the art of lunch.'],
+  ['The secret scroll is yours!','Five stars from the shadow clan!'],
+  'A salt ambush!','A fire attack! Quick, water!','A sweet surprise attack!'],
+ 'Food critic':[
+  ['The flavours clash on the first bite.','I’m putting down my fork.'],
+  ['An uneven finish. Simplify the dish.','The seasoning needs more care.'],
+  ['This is quite decent. A fair effort.','A respectable everyday plate.'],
+  ['Beautiful balance and a lovely finish.','I’d recommend this to my readers.'],
+  ['Five stars. A triumph, chef!','My dish of the year!'],
+  'Salt overwhelms the entire dish.','The heat hides the finer flavours.','Sweet and savoury need balance.'],
+ Scientist:[
+  ['Experiment failed. Notes taken!','My flavour meter just broke!'],
+  ['Let’s change one variable.','An unexpected result. Try again.'],
+  ['Results within the tasty range.','A successful trial!'],
+  ['High levels of deliciousness!','I need another sample to be sure.'],
+  ['A breakthrough in flavour science!','My taste meter is off the charts!'],
+  'Sodium overload detected!','Chilli levels are critical!','An unusual sugar reaction!']
+}
 function review(q,salty,odd,hot){
- const options=salty?['Did I just drink the ocean?','Whoa! Less salt next time.']:hot?['Fire! Go easy on the chilli!','My tongue needs a swimming pool!']:odd?['Sweet and savoury… my tongue is confused!','Is this dinner or dessert?']:replies[q]
+ const guest=people[s.tester],lines=voices[guest]
+ const key=guest+'-'+q
  s.reviews??={}
- let key=options[0],turn=s.reviews[key]||0
+ const turn=s.reviews[key]||0
  s.reviews[key]=turn+1
- return options[turn%options.length]
+ const special=salty?lines[5]:hot?lines[6]:odd?lines[7]:null
+ return special&&turn%2===0?special:lines[q-1][turn%2]
 }
 async function taste(){
  const room=$('room')
