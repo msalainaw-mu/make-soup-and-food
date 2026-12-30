@@ -21,8 +21,12 @@ svg{display:block;margin:auto;max-width:100%}
 .kitchen{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:12px;align-items:start}
 .item{font-size:13px;padding:6px;min-width:67px;touch-action:none}
 i{font:32px 'Segoe UI Emoji';display:block}
-#pot{position:relative;min-height:210px;background:radial-gradient(ellipse at 50% 85%,#84593f55 0 32%,transparent 33%)}
-#food{position:absolute;inset:23px 14% auto;font-size:27px;line-height:1.1;animation:bob 2s infinite alternate}
+#pot{position:relative;aspect-ratio:320/210;width:100%;max-width:430px;margin:auto}
+#food{position:absolute;left:23%;top:13%;width:54%;height:34%;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center}
+.soup #food{animation:bob 2s infinite alternate}
+.pan #food{left:13.5%;width:48%;top:23%}
+.oven #food{top:37%;height:32%;align-content:flex-end;align-items:flex-end}
+#skillet{transform-origin:77% 33%}
 @keyframes bob{to{transform:translateY(-6px) rotate(2deg)}}
 #ghost{position:fixed;font-size:46px;pointer-events:none;transform:translate(-50%,-50%);z-index:5}
 canvas{touch-action:none;background:white;border-radius:50%;border:4px solid;max-width:100%}
@@ -63,8 +67,8 @@ main{padding-bottom:62px}
 .ingredient{display:inline-block;position:relative;width:44px;aspect-ratio:1;vertical-align:middle;filter:drop-shadow(0 2px 1px #5c351b33);pointer-events:none}
 .ingredient svg{position:absolute;width:100%;height:100%;inset:0;overflow:hidden}
 #board>span{width:100%}#board .ingredient{width:min(155px,80%)}
-#food .ingredient{width:24%;max-width:48px}
-#food:has(.ingredient:only-of-type) .ingredient{width:45%;max-width:80px}
+#food .ingredient{width:19%}
+#food:has(.ingredient:only-of-type) .ingredient{width:38%}
 #meal strong{line-height:0;min-height:18%}
 #meal .ingredient{width:25%}
 #meal .ingredient:only-of-type{width:62%}
@@ -104,7 +108,7 @@ function save(){try{localStorage.setItem('muSoup1',JSON.stringify(s))}catch{note
 function btn(label,fn,c=''){return '<button class="'+c+'" onclick="'+fn+'">'+label+'</button>'}
 function pop(title,html){modal.innerHTML='<h2>'+title+'</h2>'+html+'<p>'+btn('Close','modal.close()','green')+'</p>';modal.showModal()}
 function home(){$('toast').hidden=true;app.innerHTML='<div id=cover><div id=book><div id=choices>'+btn('Start Cooking!','choose()','red')+btn('How to Play','help()','green')+'</div></div></div>'}
-function help(){pop('How to play','<p>1. Pick a bowl or plate, or paint your own.</p><p>2. Tap or drag food to the pot. Tap the cutting board, pick food, then tap three times to chop. Try a recipe from the menu or invent something wild!</p><p>3. Visit the aquarium or forest for fresh ingredients. There’s no timer.</p><p>4. Cook, serve and tap Taste it! Your tester gives stars, eggs and tokens. Trade them for diamonds or visit the shops!</p>Progress saves automatically on this browser.')}
+function help(){pop('How to play','<p>1. Pick a bowl or plate, or paint your own.</p><p>2. Tap or drag food to your cookware. Tap the cutting board, pick food, then tap three times to chop. Try a recipe from the menu or invent something wild!</p><p>3. Visit the aquarium or forest for fresh ingredients. There’s no timer.</p><p>4. Cook, serve and tap Taste it! Your tester gives stars, eggs and tokens. Trade them for diamonds or visit the shops!</p>Progress saves automatically on this browser.')}
 const dishes=['Ocean Prime','Christmas Bells','Dusty Rust','Flowery Nature','Flowery Vines','Seaside Waves','Luxury Deluxe','Christmas Power','New Year Fun','Easter Fun','Octagon','Kitchen Plate','My painting']
 const colors=['#83dcd8','#ff8b82','#da976f','#f8b5ce','#abc978','#9cd5ee','#efc768','#93c39b','#ff9583','#dfbcf1','#fed79b','#fffdfa','#fff']
 function dish(n,filled=false){
@@ -173,12 +177,50 @@ function toggleSpeed(){
 }
 function menu(){pop('Recipe book',recipeBook().map(([name,ids,t])=>'<p>'+name+' · '+tools[t]+'<br>'+ids.map(i=>foodArt(i)+names[i]).join(' + ')+'</p>').join('')+'Add the ingredients, choose the cookware and press Cook. Or try your own idea!')}
 function item(i){let j=i-30;return '<button class="item '+(j>=0&&(s.tool===tools[j]||s.actions.includes(tools[j]))?'selected':'')+'" data-id="'+i+'"><i>'+(j>=0?symbols[j]:foodArt(i))+'</i>'+(j>=0?tools[j]:names[i])+(i>=17&&i<28?' ×'+s.bag.filter(x=>x===i).length:'')+'</button>'}
+function cookware(){
+ const pan=s.tool===tools[1],oven=s.tool===tools[2]
+ const paint=s.perks.pot?'url(#candy)':oven?'#ffae71':pan?'#88bfdc':'#ff9079'
+ const smile=(x,y)=>`<g transform="translate(${x} ${y})" stroke-width="3.5" stroke-linecap="round" fill="none">
+ <path d="M-27 0q5 -10 10 0m34 0q5 -10 10 0M-7 1q7 10 14 0"/>
+ <path stroke="#ef806c" d="M-35 4h6m58 0h6"/></g>`
+ const stove=`<rect x="24" y="158" width="248" height="42" rx="16" fill="#94d8c3"/>
+ <circle cx="148" cy="179" r="11" fill="#fff5cc"/><path d="M148 178l4 -6" stroke-linecap="round" stroke-width="3"/>`
+ const potArt=`<g transform="translate(12 0)">${stove}</g>
+ <path fill="#d59057" d="M20 80H300V96H20Z"/>
+ <path d="M50 65Q54 158 93 158H227Q269 158 270 65Z" fill="${paint}"/>
+ <ellipse cx="160" cy="63" rx="111" ry="44" fill="${s.cooked?'#f5ac47':'#ffefc2'}"/>${smile(160,128)}`
+ const panArt=`${stove}
+ <rect x="55" y="145" width="160" height="13" rx="6" fill="#765342"/>
+ <g id="skillet">
+ <path d="M202 84L248 50L260 66L211 105Z" fill="#cfc5b2"/>
+ <path d="M233 53L289 12Q306 4 314 21Q318 32 305 40L251 76Z" fill="${paint}"/>
+ <circle cx="298" cy="26" r="5" fill="#fff7dc" stroke-width="3"/>
+ <path d="M13 85Q20 149 112 149Q213 151 226 85Z" fill="${paint}"/>
+ <ellipse cx="120" cy="83" rx="107" ry="43" fill="#f2e4c7"/>
+ <ellipse cx="120" cy="83" rx="99" ry="36" fill="#544852" stroke-width="3"/>
+ <path d="M37 79Q50 61 98 58M182 106L192 103" fill="none" stroke="#a19795" stroke-width="3" stroke-linecap="round"/>
+ ${smile(120,133)}</g>`
+ const ovenArt=`<path d="M51 183v17h33v-17m150 0v17h33v-17" fill="#8c6352"/>
+ <rect x="23" y="9" width="274" height="181" rx="25" fill="${paint}"/>
+ <rect x="39" y="63" width="242" height="113" rx="15" fill="#fff2ce"/>
+ <rect id="glass" x="51" y="76" width="218" height="88" rx="10" fill="${s.cooked?'#b7653c':'#574451'}"/>
+ <path d="M64 143H256L246 154H74Z" fill="#c9af92" stroke-width="3"/>
+ <path d="M62 107l20 -20m-18 33l30 -31" stroke="#ffffff55" stroke-linecap="round"/>
+ <rect x="73" y="55" width="174" height="15" rx="7" fill="#f7d4a3"/>
+ ${[62,258].map(x=>`<circle cx="${x}" cy="35" r="15" fill="#fff7df"/><path d="M${x} 35l5 -8" stroke-linecap="round"/>`).join('')}
+ <circle cx="96" cy="34" r="5" stroke-width="2" fill="${s.cooked?'#a8ef90':'#ff6965'}"/>${smile(160,34)}`
+ return `<div id="pot" class="${oven?'oven':pan?'pan':'soup'}">
+ <svg viewBox="0 0 320 210" role="img" aria-label="${s.tool}">
+ <defs><linearGradient id="candy"><stop stop-color="#fc89a8"/><stop offset=".33" stop-color="#ffe486"/><stop offset=".66" stop-color="#92e5cf"/><stop offset="1" stop-color="#b39aef"/></linearGradient></defs>
+ <g stroke="#61392c" stroke-width="5" stroke-linejoin="round">${oven?ovenArt:pan?panArt:potArt}</g></svg>
+ <div id="food">${plating(s.food,s.cooked)}</div></div>`
+}
 function kitchen(){
 save()
-let pan=s.tool===tools[1],oven=s.tool===tools[2]
+
 frame((s.decor.art||'')+' My kitchen '+(s.decor.statue||''),btn('📖 Menu','menu()')+btn('🐟 Aquarium','explore(0)')+btn('🌳 Forest','explore(3)')+btn('🛍️ Shops','shop()')+btn('💎 Diamond shop','boutique()')+btn('Exchange','exchange()')+
 '<div class=kitchen><section class=panel><h2>Pantry</h2>'+item(28)+names.slice(0,13).map((_,i)=>item(i)).join('')+'<h3>Seasonings</h3>'+[13,14,15,16].map(item).join('')+'</section>'+
-'<section class="panel middle" style="background:'+(s.decor.tile||'#ffedd4')+'"><small>Tap or drag food and tools here</small><div id=pot><svg viewBox="0 0 320 210"><defs><linearGradient id="candy"><stop stop-color="#fc89a8"/><stop offset=".33" stop-color="#ffe486"/><stop offset=".66" stop-color="#92e5cf"/><stop offset="1" stop-color="#b39aef"/></linearGradient></defs><g stroke="#61392c" stroke-width="5" stroke-linejoin="round"><rect x="32" y="158" width="256" height="42" rx="16" fill="#94d8c3"/><circle cx="160" cy="180" r="11" fill="#fff5cc"/><path fill="#d59057" d="M20 80H300V96H20Z"/><path d="M50 65Q54 158 93 158H227Q269 158 270 65Z" fill="'+(s.perks.pot?'url(#candy)':oven?'#eba567':pan?'#89abc6':'#ff9079')+'"/><ellipse cx="160" cy="63" rx="111" ry="44" fill="'+(s.cooked?'#f5ac47':'#ffefc2')+'"/><path d="M122 128q6 -12 12 0m52 0q6 -12 12 0m-48 1q10 13 20 0" stroke-linecap="round" fill="none"/></g></svg><div id=food>'+plating(s.food,s.cooked)+'</div></div><b>'+s.tool+' · '+(s.cooked?'Ready!':s.food.length+' / 8')+'</b><br>'+btn('↶ Undo','undo()')+btn('🔥 Cook','cook()','red')+btn('Serve!','serve()','green')+'<small>'+s.actions.join(' · ')+'</small>'+btn(dish(s.dish)+dishes[s.dish],'choose()')+'</section>'+
+'<section class="panel middle" style="background:'+(s.decor.tile||'#ffedd4')+'"><small>Tap or drag food and tools here</small>'+cookware()+'<b>'+s.tool+' · '+(s.cooked?'Ready!':s.food.length+' / 8')+'</b><br>'+btn('↶ Undo','undo()')+btn('🔥 Cook','cook()','red')+btn('Serve!','serve()','green')+'<small>'+s.actions.join(' · ')+'</small>'+btn(dish(s.dish)+dishes[s.dish],'choose()')+'</section>'+
 '<section class=panel><h2>Kitchen tools</h2>'+tools.map((_,i)=>item(i+30)).join('')+'<h3>My basket</h3>'+([...new Set(s.bag)].map(item).join('')||'Visit the forest, aquarium or dessert shop.')+cup()+board()+'</section></div>')
 document.querySelectorAll('.item').forEach(b=>{
 b.onclick=e=>{if(!e.detail)add(+b.dataset.id)}
@@ -194,17 +236,31 @@ if(i===33)return sliceFood()
 if(i<30&&s.aim)return placeFood(i)
 if(i<30&&s.prep!=null)return note('Finish chopping first!')
 if(i>=30){let t=tools[i-30];if(i<33)s.tool=t;else if(!s.food.length)return note('Add food first!');else if(!s.actions.includes(t))s.actions.push(t)}
-else{if(s.food.length>=8)return note('Full pot!');if(i>=17&&i<28){if(!s.bag.includes(i))return;s.bag.splice(s.bag.indexOf(i),1)}s.chopped[s.food.length]=cut;s.food.push(i)}
+else{if(s.food.length>=8)return note('No more room!');if(i>=17&&i<28){if(!s.bag.includes(i))return;s.bag.splice(s.bag.indexOf(i),1)}s.chopped[s.food.length]=cut;s.food.push(i)}
 s.cooked=false;kitchen()}
 function undo(){let i=s.food.pop();s.chopped.length=s.food.length;if(i>=17&&i<28)s.bag.push(i);s.actions=s.chopped.includes(true)?['Chop']:[];s.cooked=false;kitchen()}
-function cook(){if(!s.food.length)return note('Add some ingredients first!');s.cooked=true;kitchen();$('pot').animate([{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'rotate(0)'}],{duration:330,iterations:3});note('Sizzle… ready to serve!')}
+function cook(){
+ if(!s.food.length)return note('Add some ingredients first!')
+ s.cooked=true;kitchen()
+ if(s.tool===tools[1]){
+  $('skillet').animate({transform:['none','rotate(8deg)','none']},{duration:520,iterations:2})
+  $('food').animate({transform:['none','translateY(-55%) rotate(-12deg)','none']},{duration:520,iterations:2})
+  note('Sizzle… ready to serve!')
+ }else if(s.tool===tools[2]){
+  $('glass').animate({fill:['#854332','#ffd36b','#b7653c']},{duration:650,iterations:2})
+  note('Ding! Fresh from the oven!')
+ }else{
+  $('pot').animate({transform:['rotate(-4deg)','rotate(4deg)','rotate(0)']},{duration:330,iterations:3})
+  note('Bubble, bubble… ready to serve!')
+ }
+}
 function board(){
-return '<h3>Cutting board</h3><button id="board" onclick="sliceFood()"><span>'+(s.prep==null?'🔪':foodArt(s.prep,false,s.cuts))+'</span><small>'+(s.prep==null?s.aim?'Tap a food to place it here':'Drag food here or tap to start':s.cuts===3?'Add pieces to pot':'Tap to chop · '+s.cuts+'/3')+'</small></button>'+(s.aim||s.prep!=null?btn('Cancel','cancelPrep()'):'')
+return '<h3>Cutting board</h3><button id="board" onclick="sliceFood()"><span>'+(s.prep==null?'🔪':foodArt(s.prep,false,s.cuts))+'</span><small>'+(s.prep==null?s.aim?'Tap a food to place it here':'Drag food here or tap to start':s.cuts===3?'Add to '+s.tool:'Tap to chop · '+s.cuts+'/3')+'</small></button>'+(s.aim||s.prep!=null?btn('Cancel','cancelPrep()'):'')
 }
 function cancelPrep(){s.aim=false;s.prep=null;s.cuts=0;kitchen()}
 function placeFood(i){
 if(i>=30||s.prep!=null)return note('Finish chopping first!')
-if(s.food.length>=8)return note('Your pot is full!')
+if(s.food.length>=8)return note('No more room!')
 s.prep=i;s.aim=false;s.cuts=0;kitchen()
 }
 function sliceFood(){
