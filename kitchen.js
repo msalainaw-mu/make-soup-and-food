@@ -67,7 +67,7 @@ async function taste(){
  const spoon=room.querySelector('.utensil')
  const rect=room.getBoundingClientRect(),mouth=$('guest').getBoundingClientRect()
  let target=mouth.top+mouth.height*.65-rect.top
- spoon.innerHTML='🥄'+foodArt(s.food[0],true)
+ spoon.innerHTML='🥄'+plating(s.food,true)
  let motion=spoon.animate([{left:'16%',top:'54%'},{left:'44%',top:'72%',transform:'rotate(-30deg)',offset:.4},{left:'48%',top:target-20+'px',transform:'rotate(12deg) scale(.7)'}],{duration:860,fill:'forwards'})
  await motion.finished
  if(!room.isConnected)return
@@ -114,15 +114,38 @@ function foodArt(i,cooked=false,cuts=0){
  }
  return html+'</span>'
 }
+// Keep ingredients intact for undo, scoring and saved games. Only the presentation changes.
+const mealNames=['Butter steak','Garden soup','Seafood noodles','Forest roast','Berry cake','Mushroom soup','Shrimp scampi','Surf & turf','Chocolate strawberries','Chewy cookies','Vegetable stir-fry','Golden gratin','Golden broth','Grilled fish','Chocolate cake','Hearty stew']
+function matchingRecipe(items){
+ return recipeBook().find(([,ids,t])=>s.tool===tools[t]&&ids.length===items.length&&ids.every(id=>items.includes(id)))
+}
+function finishedMeal(items){
+ const recipe=matchingRecipe(items)
+ if(recipe)return mealNames.indexOf(recipe[0])
+ const has=(...ids)=>ids.some(id=>items.includes(id))
+ const pot=s.tool===tools[0],oven=s.tool===tools[2]
+ const meat=has(22,23,24,28),sea=has(17,18,19,20,21)
+ if(!meat&&!sea&&!has(0,1,2,3,4,5,6,7)){
+  if(has(11)&&has(12))return 8
+  if(has(12,26))return has(9)&&!has(25)?9:14
+  if(has(11,25,27))return 4
+  if(has(9,14))return 9
+ }
+ if(has(7))return has(18)?6:2
+ if(pot){
+  if(meat)return 15
+  if(sea)return 12
+  if(has(3))return 5
+  return has(0,1,2,4,5,6)?1:12
+ }
+ if(has(28,23))return sea?7:0
+ if(meat)return 3
+ if(sea)return has(18)&&!has(17)?6:13
+ return oven?11:10
+}
 function plating(items,cooked){
- let meal='',seasoning=''
- items.forEach((id,index)=>{
-  if(cooked&&[8,9,10,13,14,15].includes(id)){
-   const color=({8:'#fffbed',9:'#fff0d5',10:'#ffd44e',13:'#fff',14:'#fff5d9',15:'#662911'})[id]
-   const grain=[9,13,14].includes(id)
-   for(let k=0;k<(grain?12:4);k++)
-    seasoning+='<b style="position:absolute;left:'+(32+(k*13+index*7)%36)+'%;top:'+(29+(k*17+index*11)%42)+'%;background:'+color+';border-radius:50%;width:'+(grain?2:8)+'%;aspect-ratio:'+(grain?1:2)+';box-shadow:0 1px 1px #75452366"></b>'
-  }else meal+=foodArt(id,cooked,s.chopped[index]?3:0)
- })
- return meal+seasoning
+ if(!cooked)return items.map((id,index)=>foodArt(id,false,s.chopped[index]?3:0)).join('')
+ const n=finishedMeal(items)
+ const liquid=[1,5,12,15].includes(n)?' liquid':''
+ return '<span class="finished'+liquid+'" role="img" aria-label="'+mealNames[n]+'" style="background-position:'+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%"></span>'
 }
