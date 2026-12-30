@@ -1,0 +1,291 @@
+<!doctype html>
+<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Make Soup & Food</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#58382b;background:#fff4d8;font: bold 17px 'Comic Sans MS','Segoe UI',sans-serif;text-align:center;user-select:none}
+button{font:inherit;color:inherit;background:#fffbeb;border:2.5px solid #633e30;border-radius:21px 25px 20px 27px;box-shadow:0 4px #74432e;padding:10px 15px;margin:5px;cursor:pointer;transition:transform .15s;touch-action:manipulation}
+button:hover{transform:rotate(-2deg) translateY(-3px);background:#ffe5a8}button:active{transform:translateY(3px)}
+.green,.selected{background:#99e1c1}.red{background:#ff9279}
+#cover{height:100dvh;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#ffe7c4 0 16px,#fff1cf 16px 32px)}
+#book{width:min(100%,177.78dvh);aspect-ratio:16/9;background:center/100% 100% url(title.png);position:relative;container-type:inline-size}
+#choices{position:absolute;top:56%;width:100%;display:grid;justify-items:center;gap:1cqw}
+#choices button{font-size:2.15cqw;padding:.85cqw 3cqw;border-radius:5cqw;border-width:.24cqw;box-shadow:0 .42cqw #74432e,inset 0 .3cqw #fff6}
+#choices .red{font-size:2.8cqw}
+header{display:flex;align-items:center;justify-content:space-between;background:#fff9e7;border-bottom:3px solid;padding:5px 3%;flex-wrap:wrap}
+main{max-width:1060px;margin:auto;padding:10px}
+h1,h2,p{margin:12px auto}h1{font-size:clamp(26px,4vw,40px)}
+.panel,dialog{background:#fff9e9;border:3px solid;border-radius:28px;box-shadow:0 6px #72462b42;padding:14px;margin:12px auto}
+dialog{color:inherit;width:min(94%,680px);margin:auto;max-height:90dvh}dialog::backdrop{background:#48272085}
+.tile{width:148px;vertical-align:middle;min-height:120px;font-size:15px}
+svg{display:block;margin:auto;max-width:100%}
+.kitchen{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:12px;align-items:start}
+.item{font-size:13px;padding:6px;min-width:67px;touch-action:none}
+i{font:32px 'Segoe UI Emoji';display:block}
+#pot{position:relative;min-height:210px;background:radial-gradient(ellipse at 50% 85%,#84593f55 0 32%,transparent 33%)}
+#food{position:absolute;inset:23px 14% auto;font-size:27px;line-height:1.1;animation:bob 2s infinite alternate}
+@keyframes bob{to{transform:translateY(-6px) rotate(2deg)}}
+#ghost{position:fixed;font-size:46px;pointer-events:none;transform:translate(-50%,-50%);z-index:5}
+canvas{touch-action:none;background:white;border-radius:50%;border:4px solid;max-width:100%}
+small{display:block;margin:7px}#toast{position:fixed;bottom:6%;left:50%;transform:translateX(-50%);background:#593d30;color:white;padding:14px;border-radius:20px;pointer-events:none;z-index:6}
+.pond{min-height:220px;background:linear-gradient(#ebffff,#93deea,#52aaa8);border-radius:30px;padding:25px}.woods{background:linear-gradient(#d4ecbd,#99c880)}
+.pond button{animation:bob 1.5s infinite alternate;background:#fff9}
+@media(max-width:760px){.kitchen{display:flex;flex-direction:column;gap:0}.panel{width:100%;margin:6px auto;padding:8px}.middle{order:-1}header{justify-content:center}button{font-size:15px;padding:8px}.tile{width:128px}#choices{gap:0}#choices button{font-size:max(14px,2.3cqw)}#choices .red{font-size:max(17px,3cqw)}}
+@media(max-aspect-ratio:1/1){#choices{top:105%}#choices button{font-size:21px!important;padding:10px 24px;box-shadow:0 4px #74432e;border-width:2px}#book{margin-bottom:150px}}
+@font-face{font-family:Fredoka;src:url(Fredoka.ttf);font-weight:300 700}
+body,select,input,button{font-family:Fredoka,'Comic Sans MS',sans-serif;font-weight:550}
+h1,h2,h3{font-weight:650}
+.tile{width:min(22%,208px);font-size:17px;padding:8px;background:white}
+.vessel{display:block;width:132px;aspect-ratio:1;margin:auto;background:url(dishes.png) 0 0/400% 300%;mix-blend-mode:multiply}
+.tile .vessel{width:100%}
+#board{width:95%;min-height:120px;background:repeating-linear-gradient(3deg,#edb576,#fbd093 16px,#e8ac6b 18px);border:4px solid #985832;box-shadow:0 6px #884726;touch-action:manipulation}
+#board span{display:inline-block;font-size:48px}
+#board small{background:#fff4d6;border-radius:15px;padding:4px}
+.scene{position:relative;border:4px solid #684635;border-radius:28px;overflow:hidden;background:url(scenes.png) center top/100% 300%;margin:15px auto;container-type:inline-size;isolation:isolate}
+#hunt{height:clamp(350px,53vh,510px);touch-action:manipulation;cursor:crosshair}
+.runner,.runner:hover,.runner:active{position:absolute;top:0;left:0;width:clamp(55px,9cqw,100px);aspect-ratio:1;background:none;box-shadow:none;border:0;margin:0;padding:0;transition:none;cursor:crosshair;touch-action:manipulation}
+.runner span{display:block;width:100%;height:100%;background:url(animals.png) 0 0/300% 300%;filter:drop-shadow(0 3px 2px #52351b44)}
+.runner:focus-visible{outline:4px dashed white}
+#room{background-position:center bottom;height:clamp(360px,46vw,500px)}
+#guest{position:absolute;bottom:31%;width:min(35%,28vw,294px);left:50%;transform:translateX(-50%)}
+#guest svg{width:100%}
+#speech{position:absolute;top:5%;right:3%;width:29%;padding:2%;background:#fffdf1;border-radius:45% 45% 45% 5%;border:3px solid;font-size:clamp(15px,2.3cqw,25px)}
+#meal{position:absolute;bottom:1%;left:50%;transform:translateX(-50%);width:min(31%,22vw,215px);filter:drop-shadow(0 5px 2px #60352555)}
+#meal .vessel{width:100%;mix-blend-mode:normal;clip-path:var(--edge)}
+#meal:has(.rim){bottom:-5%}
+#meal strong{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);font-size:clamp(16px,3cqw,32px);line-height:1;width:76%;text-shadow:0 1px 6px white}
+#meal strong.rim{top:27%}
+.utensil{position:absolute;bottom:37%;font-size:clamp(33px,6cqw,65px);animation:bob .7s infinite alternate}
+@media(max-width:620px){.tile{width:45%}#guest{width:52%}#speech{width:47%;top:2%}#room{height:340px}#meal{width:46%}.scene{background-size:145% 300%}}
+#music{position:fixed;right:6px;bottom:8px;z-index:4;background:#ffefbb;padding:6px 12px;font-size:15px}
+main{padding-bottom:62px}
+.rust{display:block;width:135px;aspect-ratio:1;margin:auto;background:url(rust.png) center/contain no-repeat}
+.tile .rust,#meal .rust{width:100%}
+.ingredient{display:inline-block;position:relative;width:44px;aspect-ratio:1;vertical-align:middle;filter:drop-shadow(0 2px 1px #5c351b33);pointer-events:none}
+.ingredient svg{position:absolute;width:100%;height:100%;inset:0;overflow:hidden}
+#board>span{width:100%}#board .ingredient{width:min(155px,80%)}
+#food .ingredient{width:24%;max-width:48px}
+#food:has(.ingredient:only-of-type) .ingredient{width:45%;max-width:80px}
+#meal strong{line-height:0;min-height:18%}
+#meal .ingredient{width:25%}
+#meal .ingredient:only-of-type{width:62%}
+#meal .rim .ingredient:only-of-type{width:45%}
+#meal:has(.rust) strong{top:30%}
+#room[data-busy] .utensil:first-of-type{z-index:3;animation:none;bottom:auto}
+.utensil .ingredient{position:absolute;left:0;top:0;width:55%}
+.eyes,.mouth{transform-box:fill-box;transform-origin:center}
+.eyes{animation:blink 3.5s infinite}
+@keyframes blink{0%,42%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+#guest svg{transform-origin:50% 95%;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(.98) rotate(-1deg)}}
+.chewing .mouth{animation:chew .22s infinite}
+@keyframes chew{50%{transform:scale(.42,.13)}}
+.chewing #guest svg,.nod svg{animation:nibble .3s 3!important}
+@keyframes nibble{50%{transform:scaleY(.95) rotate(2deg)}}
+.delighted svg{animation:hooray .46s 3!important}
+@keyframes hooray{50%{transform:translateY(-5%) rotate(-6deg)}}
+.dislike svg{animation:shake .32s 4!important}
+@keyframes shake{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr));gap:16px;margin:18px 0}
+.perks section{background:#fffdf2;border:3px solid;border-radius:28px;padding:18px;box-shadow:0 5px #74432e33}
+.perks section:nth-child(even){background:#e9f9ff}
+.perks p{max-width:240px;min-height:44px}
+.perks b{display:inline-block;padding:17px;color:#176652}
+#guest .royal{position:absolute;top:1%;left:50%;transform:translateX(-50%) rotate(-9deg);font-size:clamp(32px,6cqw,68px);line-height:1}
+#room.party:before{content:"";position:absolute;inset:0 0 auto;height:8%;background:repeating-linear-gradient(90deg,#f98f86 0 5%,#ffd566 5% 10%,#86d6c1 10% 15%);mask:conic-gradient(from 330deg at 50% 100%,black 60deg,transparent 0) 0 0/5% 100%}
+#room.party:after{content:"🎈🎈";position:absolute;left:2%;top:22%;font-size:clamp(25px,5cqw,52px);animation:bob 1s infinite alternate}
+</style>
+<button id="music" onclick="toggleMusic()" aria-label="Background music"></button><div id="app"></div><dialog id="modal"></dialog><div id="toast" hidden></div>
+<script>
+const $=id=>document.getElementById(id), app=$('app'), modal=$('modal')
+let s={perks:{},chopped:[],eggs:0,tokens:0,gems:0,owned:[],decor:{},bag:[],food:[],dish:0,tool:'Soup pot',tester:0,count:0,actions:[],...JSON.parse(localStorage.getItem('muSoup1')||'{}')}
+let timer
+function note(msg){clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2100)}
+function save(){try{localStorage.setItem('muSoup1',JSON.stringify(s))}catch{note('Storage full. Progress is only saved for this session.')}}
+function btn(label,fn,c=''){return '<button class="'+c+'" onclick="'+fn+'">'+label+'</button>'}
+function pop(title,html){modal.innerHTML='<h2>'+title+'</h2>'+html+'<p>'+btn('Close','modal.close()','green')+'</p>';modal.showModal()}
+function home(){$('toast').hidden=true;app.innerHTML='<div id=cover><div id=book><div id=choices>'+btn('Start Cooking!','choose()','red')+btn('How to Play','help()','green')+'</div></div></div>'}
+function help(){pop('How to play','<p>1. Pick a bowl or plate, or paint your own.</p><p>2. Tap or drag food to the pot. Tap the cutting board, pick food, then tap three times to chop. Try a recipe from the menu or invent something wild!</p><p>3. Visit the aquarium or forest for fresh ingredients. There’s no timer.</p><p>4. Cook, serve and tap Taste it! Your tester gives stars, eggs and tokens. Trade them for diamonds or visit the shops!</p>Progress saves automatically on this browser.')}
+const dishes=['Ocean Prime','Christmas Bells','Dusty Rust','Flowery Nature','Flowery Vines','Seaside Waves','Luxury Deluxe','Christmas Power','New Year Fun','Easter Fun','Octagon','Kitchen Plate','My painting']
+const colors=['#83dcd8','#ff8b82','#da976f','#f8b5ce','#abc978','#9cd5ee','#efc768','#93c39b','#ff9583','#dfbcf1','#fed79b','#fffdfa','#fff']
+function dish(n,filled=false){
+if(n===2)return '<span class="rust"></span>'
+if(n<12){
+let edge=n<4?'path': ['inset(11% 10% 11% 10% round 12%)','circle(42%)','polygon(50% 9%,94% 87%,6% 87%)','polygon(26% 10%,74% 10%,96% 50%,74% 88%,26% 88%,4% 50%)','polygon(50% 6%,94% 49%,50% 90%,6% 49%)','polygon(50% 7%,91% 38%,78% 83%,22% 83%,9% 38%)','inset(10% 11% 12% 11% round 32%)','inset(24% 5% 22% 5% round 9%)'][n-4]
+if(n<4)edge='polygon(8% 32%,12% 29%,26% 27%,72% 27%,87% 29%,92% 32%,90% 49%,85% 59%,77% 65%,63% 69%,62% 75%,38% 75%,37% 69%,21% 65%,13% 58%,9% 48%)'
+return '<span class="vessel" style="--edge:'+edge+';background-position:'+([1,33.4,65.6,98][n%4])+'% '+[1,49,99][Math.floor(n/4)]+'%"></span>'}
+let bowl=n<4||n===12&&s.bowl, pattern=['🐚','🔔','✦','🌸','🌼','🌊','✧','🎄','🎊','🥚','✦','♡',''][n],k=[4,0,3,6,4,5,8,0][n-4]
+let shape=k?'<polygon points="'+Array.from({length:k},(_,i)=>[80+73*Math.sin((i+(k===4&&n===4?.5:0))*6.283/k),57-48*Math.cos((i+(k===4&&n===4?.5:0))*6.283/k)].join(',')).join(' ')+'"/>':'<ellipse cx="80" cy="55" rx="75" ry="45"/>'
+return '<svg width="'+(filled?215:115)+'" viewBox="0 0 160 112"><g stroke="#633d30" stroke-width="3" fill="'+colors[n]+'">'+(bowl?'<rect x="54" y="89" width="52" height="15" rx="6"/><path d="M5 35Q15 118 105 95Q148 87 155 35Z"/>':shape)+'<ellipse cx="80" cy="'+(bowl?35:55)+'" rx="'+(bowl?75:47)+'" ry="'+(bowl?23:26)+'" fill="'+(filled?'#ffcb73':'#fff6df')+'"/></g>'+(n===12?'<image href="'+s.art+'" x="43" y="'+(bowl?52:22)+'" width="74" height="'+(bowl?44:64)+'"/>':'<text x="80" y="'+(bowl?82:64)+'" font-size="21" text-anchor="middle">'+pattern+'</text>')+'</svg>'
+}
+function frame(title,html){$('toast').hidden=true;
+let bg=['#ffeccf','#ffe2df','#e6edff','#d1efdb'][s.decor.wall||0]
+document.body.style.background='linear-gradient(90deg,#fff4 50%,transparent 50%),linear-gradient(#fff4 50%,transparent 50%),'+bg
+document.body.style.backgroundSize='44px 44px'
+app.innerHTML='<header>'+btn('⌂ Home','home()')+'<b>🍳 Make Soup & Food</b>'+btn('🥚 '+s.eggs+'　🎟️ '+s.tokens+'　💎 '+s.gems,'exchange()')+'</header><main><h1>'+title+'</h1>'+html+'</main>'}
+function choose(){frame('Choose your tableware',dishes.map((name,i)=>(i===4?'<h2>Plates</h2>':i===0?'<h2>Bowls</h2>':'')+(i===12&&!s.art?'':btn(dish(i)+name,'pick('+i+')','tile '+(s.dish===i?'selected':'')))).join('')+'<p>'+btn('🎨 Draw your own','paint()','green')+'</p>')}
+function pick(i){s.dish=i;kitchen()}
+function paint(){
+pop('Paint your own dish','<canvas id=paper width=280 height=280></canvas><p><input type=color id=ink value="#f67570"> <select id=base><option>Plate</option><option>Bowl</option></select>'+btn('Clear','paint()')+btn('Use it','finishArt()','green')+'</p>')
+let c=$('paper'),ctx=c.getContext('2d')
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.lineCap='round';ctx.lineWidth=8;ctx.strokeStyle=$('ink').value;ctx.moveTo(e.offsetX*280/c.clientWidth,e.offsetY*280/c.clientHeight)}
+c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId)){ctx.lineTo(e.offsetX*280/c.clientWidth,e.offsetY*280/c.clientHeight);ctx.stroke()}}}
+function finishArt(){s.art=$('paper').toDataURL();s.bowl=$('base').selectedIndex===1;modal.close();pick(12)}
+const names='Tomato Carrot Broccoli Mushroom Potato Corn Onion Noodles Milk Flour Butter Strawberry Chocolate Salt Sugar Soy Chilli Fish Shrimp Crab Squid Eel Turkey Venison Duck Cake Ice-cream Pudding Steak'.split(' ')
+
+const tools=['Soup pot','Frying pan','Oven','Chop','Stir','Blend','Wash'],symbols=['🍲','🍳','♨️','🔪','🥄','🌀','🚰']
+const recipes=[['Butter steak',[28,10,13],1],['Garden soup',[0,1,2,13],0],['Seafood noodles',[7,17,15],1],['Forest roast',[22,4,10],2],['Berry cake',[9,8,11,14],2],['Mushroom soup',[3,6,8],0]]
+const offers=[
+ ['book','📖','Secret recipes',1,'Add four five-star recipes to your kitchen menu.'],
+ ['crown','👑','Royal tasting',1,'Give every guest a little golden crown.'],
+ ['pot','🌈','Rainbow cookware',1,'Paint your cookware in candy colours.'],
+ ['basket','🧺','Big basket',2,'Carry 40 ingredients instead of 20.'],
+ ['slow','⏳','Slow motion',2,'Switch to half speed in the aquarium and forest.'],
+ ['party','🎉','Party room',2,'Decorate the tasting room with bunting and balloons.']
+]
+const secretRecipes=[['Shrimp scampi',[18,7,10,16],1],['Surf & turf',[28,18,10],1],['Chocolate strawberries',[11,12,8],0],['Chewy cookies',[9,10,12,14],2]]
+const recipeBook=()=>s.perks.book?recipes.concat(secretRecipes):recipes
+const capacity=()=>s.perks.basket?40:20
+function boutique(){
+ window.scrollTo(0,0)
+ frame('Diamond shop',btn('← Kitchen','kitchen()')+btn('Get diamonds','exchange()','green')+
+ '<p>Buy once, keep forever. You have <b id="balance">'+s.gems+' 💎</b></p><div class="perks">'+offers.map(([id,icon,name,price,desc],i)=>{
+ const owned=id in s.perks, fixed=id==='basket'||id==='book'
+ return '<section><i>'+icon+'</i><h2>'+name+'</h2><p>'+desc+'</p>'+
+ (owned&&fixed?'<b>✓ Unlocked</b>':btn(owned?(s.perks[id]?'✓ On · Turn off':'Turn on'):'Unlock · '+price+' 💎','unlock('+i+')',owned?'green':'red'))+'</section>'
+ }).join('')+'</div>'+btn('Other shops','shop()'))
+}
+function unlock(i){
+ const [id,,name,price]=offers[i]
+ if(id in s.perks){
+  if(id==='basket'||id==='book')return
+  s.perks[id]=!s.perks[id]
+ }else{
+  if(s.gems<price){exchange();$('status').textContent='You need '+(price-s.gems)+' more 💎 for '+name;return}
+  s.gems-=price;s.perks[id]=true
+ }
+ let y=scrollY;save();boutique();window.scrollTo(0,y)
+ note(name+(s.perks[id]?' unlocked!':' switched off'))
+}
+function toggleSpeed(){
+ if(!('slow' in s.perks))return
+ s.perks.slow=!s.perks.slow;save()
+ $('speed').textContent=s.perks.slow?'⏳ Half speed':'⏳ Normal speed'
+}
+function menu(){pop('Recipe book',recipeBook().map(([name,ids,t])=>'<p>'+name+' · '+tools[t]+'<br>'+ids.map(i=>foodArt(i)+names[i]).join(' + ')+'</p>').join('')+'Add the ingredients, choose the cookware and press Cook. Or try your own idea!')}
+function item(i){let j=i-30;return '<button class="item '+(j>=0&&(s.tool===tools[j]||s.actions.includes(tools[j]))?'selected':'')+'" data-id="'+i+'"><i>'+(j>=0?symbols[j]:foodArt(i))+'</i>'+(j>=0?tools[j]:names[i])+(i>=17&&i<28?' ×'+s.bag.filter(x=>x===i).length:'')+'</button>'}
+function kitchen(){
+save()
+let pan=s.tool===tools[1],oven=s.tool===tools[2]
+frame((s.decor.art||'')+' My kitchen '+(s.decor.statue||''),btn('📖 Menu','menu()')+btn('🐟 Aquarium','explore(0)')+btn('🌳 Forest','explore(3)')+btn('🛍️ Shops','shop()')+btn('💎 Diamond shop','boutique()')+btn('Exchange','exchange()')+
+'<div class=kitchen><section class=panel><h2>Pantry</h2>'+item(28)+names.slice(0,13).map((_,i)=>item(i)).join('')+'<h3>Seasonings</h3>'+[13,14,15,16].map(item).join('')+'</section>'+
+'<section class="panel middle" style="background:'+(s.decor.tile||'#ffedd4')+'"><small>Tap or drag food and tools here</small><div id=pot><svg viewBox="0 0 320 210"><defs><linearGradient id="candy"><stop stop-color="#fc89a8"/><stop offset=".33" stop-color="#ffe486"/><stop offset=".66" stop-color="#92e5cf"/><stop offset="1" stop-color="#b39aef"/></linearGradient></defs><g stroke="#61392c" stroke-width="5" stroke-linejoin="round"><rect x="32" y="158" width="256" height="42" rx="16" fill="#94d8c3"/><circle cx="160" cy="180" r="11" fill="#fff5cc"/><path fill="#d59057" d="M20 80H300V96H20Z"/><path d="M50 65Q54 158 93 158H227Q269 158 270 65Z" fill="'+(s.perks.pot?'url(#candy)':oven?'#eba567':pan?'#89abc6':'#ff9079')+'"/><ellipse cx="160" cy="63" rx="111" ry="44" fill="'+(s.cooked?'#f5ac47':'#ffefc2')+'"/><path d="M122 128q6 -12 12 0m52 0q6 -12 12 0m-48 1q10 13 20 0" stroke-linecap="round" fill="none"/></g></svg><div id=food>'+plating(s.food,s.cooked)+'</div></div><b>'+s.tool+' · '+(s.cooked?'Ready!':s.food.length+' / 8')+'</b><br>'+btn('↶ Undo','undo()')+btn('🔥 Cook','cook()','red')+btn('Serve!','serve()','green')+'<small>'+s.actions.join(' · ')+'</small>'+btn(dish(s.dish)+dishes[s.dish],'choose()')+'</section>'+
+'<section class=panel><h2>Kitchen tools</h2>'+tools.map((_,i)=>item(i+30)).join('')+'<h3>My basket</h3>'+([...new Set(s.bag)].map(item).join('')||'Visit the forest, aquarium or dessert shop.')+cup()+board()+'</section></div>')
+document.querySelectorAll('.item').forEach(b=>{
+b.onclick=e=>{if(!e.detail)add(+b.dataset.id)}
+b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);let ghost=document.createElement('div');ghost.id='ghost';ghost.innerHTML=b.firstChild.innerHTML;document.body.append(ghost)
+b.onpointermove=v=>{ghost.style.left=v.clientX+'px';ghost.style.top=v.clientY+'px'};b.onpointermove(e)
+b.onlostpointercapture=()=>ghost.remove()
+b.onpointerup=v=>{ghost.remove();let el=document.elementFromPoint(v.clientX,v.clientY);if(el?.closest('#board'))placeFood(+b.dataset.id);else if(b.contains(el)||el?.closest('.middle'))add(+b.dataset.id)}
+}})
+}
+function cup(){let n=s.decor.cup;return n?'<svg width="75" viewBox="0 0 90 64"><g stroke="#58382b" stroke-width="4" fill="none"><circle cx="68" cy="28" r="15"/><path fill="'+['','#fff','#343143','#ffdb83','#e4bbdf','#f29f96','#9ddbcc','#efbc84','#b5c8ee'][n]+'" d="M8 6H66Q65 58 52 58H22Q8 54 8 6Z"/></g><text x="37" y="39" text-anchor="middle">'+['','','','★','✿','♥','≡','•','•••'][n]+'</text></svg>':''}
+function add(i,cut=false){
+if(i===33)return sliceFood()
+if(i<30&&s.aim)return placeFood(i)
+if(i<30&&s.prep!=null)return note('Finish chopping first!')
+if(i>=30){let t=tools[i-30];if(i<33)s.tool=t;else if(!s.food.length)return note('Add food first!');else if(!s.actions.includes(t))s.actions.push(t)}
+else{if(s.food.length>=8)return note('Full pot!');if(i>=17&&i<28){if(!s.bag.includes(i))return;s.bag.splice(s.bag.indexOf(i),1)}s.chopped[s.food.length]=cut;s.food.push(i)}
+s.cooked=false;kitchen()}
+function undo(){let i=s.food.pop();s.chopped.length=s.food.length;if(i>=17&&i<28)s.bag.push(i);s.actions=s.chopped.includes(true)?['Chop']:[];s.cooked=false;kitchen()}
+function cook(){if(!s.food.length)return note('Add some ingredients first!');s.cooked=true;kitchen();$('pot').animate([{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'rotate(0)'}],{duration:330,iterations:3});note('Sizzle… ready to serve!')}
+function board(){
+return '<h3>Cutting board</h3><button id="board" onclick="sliceFood()"><span>'+(s.prep==null?'🔪':foodArt(s.prep,false,s.cuts))+'</span><small>'+(s.prep==null?s.aim?'Tap a food to place it here':'Drag food here or tap to start':s.cuts===3?'Add pieces to pot':'Tap to chop · '+s.cuts+'/3')+'</small></button>'+(s.aim||s.prep!=null?btn('Cancel','cancelPrep()'):'')
+}
+function cancelPrep(){s.aim=false;s.prep=null;s.cuts=0;kitchen()}
+function placeFood(i){
+if(i>=30||s.prep!=null)return note('Finish chopping first!')
+if(s.food.length>=8)return note('Your pot is full!')
+s.prep=i;s.aim=false;s.cuts=0;kitchen()
+}
+function sliceFood(){
+if(s.prep==null){s.aim=true;kitchen();return}
+if(s.cuts===3){let i=s.prep;s.prep=null;s.cuts=0;if(!s.actions.includes('Chop'))s.actions.push('Chop');add(i,true);return}
+s.cuts++;kitchen();$('board').firstElementChild.animate([{transform:'translateY(-12px)'},{transform:'translateY(3px)'},{transform:'none'}],250)
+}
+const areas=[[17,18,17,17],[19,20,21],[17,18,19,20,21],[22,23,24]]
+function explore(n){window.scrollTo(0,0)
+const woods=n===3
+frame(woods?'The forest':'The aquarium',btn('← Kitchen','kitchen()','green')+(woods?'':areas.slice(0,3).map((_,i)=>btn(['1 · Tropical','2 · Deep water','3 · All kinds'][i],'explore('+i+')',i===n?'selected':'')).join(''))+('slow' in s.perks?'<button id="speed" onclick="toggleSpeed()">'+(s.perks.slow?'⏳ Half speed':'⏳ Normal speed')+'</button>':'')+'<p>Tap the moving '+(woods?'animals':'sea creatures')+' to catch them!　<span id="total"></span></p><div class="scene" id="hunt" style="background-position:center '+(woods?'50%':'0%')+'"></div><div id="basket"></div>')
+let field=$('hunt'),last=performance.now(),list=[]
+function update(){ $('total').textContent='Basket '+s.bag.length+'/'+capacity();$('basket').innerHTML=s.bag.map(i=>foodArt(i)).join(' ')}
+update()
+for(let k=0;k<(woods?9:15);k++){
+let id=areas[n][k%areas[n].length],pic=id===17&&k%3===0?5:id>=22?id-16:id-17
+let el=document.createElement('button')
+el.className='runner';el.ariaLabel='Catch '+names[id];el.innerHTML='<span style="background-position:'+[0,49,99][pic%3]+'% '+[0,49,96][Math.floor(pic/3)]+'%"></span>'
+el.firstChild.style.clipPath='inset('+(['0 0 1% 0','0 1% 1% 0','0 0 2% 0','4% 0 0 0','5% 0 8% 0','3% 0 5% 0','8% 0 0 0','0 0 0 3%','2% 0 0 2%'][pic])+')'
+field.append(el)
+let a={el,x:((k%5)*.11+Math.floor(k/5)*.333)%1,y:((k+Math.floor(k/(woods?3:5)))% (woods?3:5))/(woods?2:4),dir:k%2?1:-1,speed:[.085,.15,.33,.21,.11][k%5],phase:k*4,until:0}
+list.push(a)
+function catchIt(){
+if(el.hidden)return
+if(s.bag.length>=capacity())return note('Basket full! Take your catch to the kitchen.')
+s.bag.push(id);save();update();el.hidden=true;a.until=performance.now()+1600;a.x=a.dir===1?0:1
+$('total').animate([{color:'#de4422',fontSize:'22px'},{color:'#58382b',fontSize:'17px'}],350)
+}
+el.onpointerdown=e=>{if(e.button===0)catchIt()};el.onclick=e=>{if(!e.detail)catchIt()}
+}
+function move(t){
+if(!field.isConnected)return
+let dt=Math.min(.05,(t-last)/1000);last=t
+let w=field.clientWidth,h=field.clientHeight,size=Math.min(100,Math.max(55,w*.09))
+for(let a of list){
+if(t<a.until)continue
+if(a.el.hidden)a.el.hidden=false
+a.x+=a.dir*a.speed*dt*(s.perks.slow?.5:1)*(1+.26*Math.sin(t/600+a.phase))
+if(a.x>1||a.x<0){a.dir*=-1;a.x=Math.min(1,Math.max(0,a.x))}
+let wave=Math.sin(t*(woods?.019:.003)+a.phase),y=(woods?.71+.28*a.y:.09+.81*a.y)*(h-size)+(woods?-Math.abs(wave)*10:wave*19)
+a.el.style.transform='translate('+(woods?.23+.77*a.x:a.x)*(w-size)+'px,'+y+'px) scaleX('+(-a.dir)+') rotate('+wave*6+'deg)'
+}
+requestAnimationFrame(move)}
+requestAnimationFrame(move)
+}
+const people=['Bald man','Girl','Professor','Boy','Man','Woman','Ninja','Food critic','Scientist']
+function face(i,q,w){
+let hair=['','#713831','#eee4ce','#cc6937','#4e3431','#803e31','#383244','#47353c','#d5f3ef'][i],skin=['#ffd3ab','#a7613e','#f4b781'][i%3]
+return '<svg width="'+w+'" viewBox="0 0 160 156"><g stroke="#51332c" stroke-width="4" stroke-linejoin="round"><path fill="'+colors[i]+'" d="M22 155Q25 112 80 113Q138 112 138 155"/>'+(i===1||i===5?'<path fill="'+hair+'" d="M20 125Q0 9 80 8Q155 5 141 129Z"/>':'')+'<rect x="22" y="17" width="116" height="110" rx="50" fill="'+skin+'"/>'+(hair?'<path fill="'+hair+'" d="M20 72Q5 5 58 14L52 4L83 10L104 3L101 13Q150 12 140 72L109 40Q85 56 48 48Z"/>':'')+'<g class="eyes" fill="#4b3027"><circle cx="56" cy="77" r="4"/><circle cx="104" cy="77" r="4"/></g><path class="mouth" fill="#fc8d80" d="M68 99Q80 '+(q<3?80:q===3?101:126)+' 92 99Z"/>'+(i===6?'<path fill="#393445" d="M22 86Q80 97 138 86Q127 140 60 126Q30 120 22 86"/>':'')+([2,7,8].includes(i)?'<g fill="none"><circle cx="56" cy="76" r="18"/><circle cx="104" cy="76" r="18"/><path d="M74 76h12"/></g>':'')+(i===7||i===4?'<path fill="#503327" d="M80 90Q67 87 56 99L80 96L104 99Q92 86 80 90"/>':'')+'</g><g fill="#ff816e" opacity=".65"><ellipse cx="42" cy="93" rx="10" ry="5"/><ellipse cx="118" cy="93" rx="10" ry="5"/></g></svg>'}
+function room(i,q,speech,food){
+return '<div id="room" class="scene '+(s.perks.party?'party':'')+'"><div id="guest">'+face(i,q,300)+(s.perks.crown?'<span class="royal">👑</span>':'')+'</div><span class="utensil" style="left:16%">🥄</span><span class="utensil" style="right:16%">🍴</span><div id="speech">'+speech+'</div><div id="meal">'+dish(s.dish,true)+'<strong class="'+(s.dish<4?'rim':'')+'">'+plating(food,true)+'</strong></div></div>'
+}
+function serve(){
+if(!s.cooked)return note('Cook your food first!')
+if(s.prep!=null||s.aim)return note('Finish or cancel chopping first!')
+frame('The tester · '+people[s.tester],room(s.tester,4,'I want good food!',s.food)+btn('Taste it!','taste()','red')+btn('Next guest','s.tester=(s.tester+1)%9;save();serve()')+btn('Kitchen','kitchen()'))
+window.scrollTo(0,0)
+}
+function verdict(){
+if(!s.cooked)return note('Cook your food first!')
+let f=s.food,has=i=>f.includes(i),salt=f.filter(i=>[13,15].includes(i)).length,odd=f.some(i=>[11,12,14,25,26,27].includes(i))&&f.some(i=>i<8||i===28||i>=15&&i<=24)
+let r=recipeBook().find(([_,ids,t])=>s.tool===tools[t]&&ids.length===f.length&&ids.every(has) )
+let q=salt>1||f.filter(i=>i===16).length>1?1:odd?2:r?5:Math.min(5,new Set(f).size+(s.actions.length?1:0))
+let feedback=review(q,salt>1,odd,f.filter(i=>i===16).length>1)
+let i=s.tester;s.eggs+=q*5;s.tokens+=q*2;s.count++;s.food=[];s.actions=[];s.cooked=false;s.tester=(i+1)%9;save()
+frame(people[i]+'’s verdict',room(i,q,feedback,f)+cup()+'<h2>'+(r?r[0]:'Chef’s creation')+' · '+'⭐'.repeat(q)+'</h2><p>+'+q*5+' 🥚　+'+q*2+' 🎟️</p>'+btn('Cook again','kitchen()','green')+btn('Shops','shop()'));s.chopped=[];save();react(q)}
+const stock=[
+['🍰 Strawberry cake','bag',25,15,'eggs'],['🍦 Ice cream','bag',26,7,'eggs'],['🍮 Pudding','bag',27,5,'tokens'],
+['🌸 Rose checks','wall',1,10,'eggs'],['🫐 Blue checks','wall',2,10,'tokens'],['🍃 Mint checks','wall',3,10,'eggs'],
+['◩ Marble tiles','tile','repeating-linear-gradient(135deg,#fafafa,#dce4ec 35px,#fff 37px)',1,'gems'],
+['🗿 Statue','statue','🗿',20,'eggs'],['🖼️ Landscape','art','🖼️',8,'tokens'],['🎨 Art kit','art','🎨',0,'eggs'],['🐈 Cat statue','statue','🐈',1,'gems'],...['White','Black','Starry','Pattern','Heart','Line','Small','Dot'].map((name,i)=>[name+' cup','cup',i+1,0,'eggs'])]
+const money={eggs:'🥚',tokens:'🎟️',gems:'💎'}
+function shop(){frame('Little shops',btn('💎 Diamond shop','boutique()','green')+'<h2>Desserts</h2>'+stock.map(([label,key,value,cost,m],i)=>(i===3?'<h2>Decorations</h2>':i===11?'<h2>Free cups</h2>':'')+btn((key==='bag'?foodArt(value)+label.slice(2):label)+'<small>'+(s.owned.includes(i)?s.decor[key]===value?'Remove':'Use':cost?cost+money[m]:'Free')+'</small>','buy('+i+')')).join('')+'<p>'+btn('Exchange','exchange()')+btn('Back to kitchen','kitchen()','green')+'</p>')}
+function buy(i){let [label,key,value,cost,m]=stock[i]
+if(!s.owned.includes(i)){if(s[m]<cost)return note('Cook more dishes to earn '+money[m]);if(key==='bag'&&s.bag.length>=capacity())return note('Basket full!')
+s[m]-=cost;if(key==='bag')s.bag.push(value);else s.owned.push(i)}
+if(key!=='bag')s.decor[key]=s.decor[key]===value?null:value
+save();shop();note(key==='bag'?'Added to your basket':'Kitchen updated!')}
+function exchange(){pop('Diamond exchange','<p>You have '+s.eggs+' 🥚 and '+s.tokens+' 🎟️</p>'+btn('100 🥚 → 1 💎','trade(0)')+btn('50 🎟️ → 1 💎','trade(1)')+'<p id=status></p>'+btn('Visit diamond shop','modal.close();boutique()','green'))}
+function trade(i){let m=i?'tokens':'eggs',cost=i?50:100;if(s[m]<cost){$('status').textContent='You need '+(cost-s[m])+' more '+m;return}
+s[m]-=cost;s.gems++;save();modal.close();if($('balance'))$('balance').textContent=s.gems+' 💎';document.querySelector('header button:last-child').textContent='🥚 '+s.eggs+'　🎟️ '+s.tokens+'　💎 '+s.gems;note('One new diamond!')}
+home()
+</script>
+<script src="kitchen.js"></script>
