@@ -156,6 +156,19 @@ main{padding-bottom:62px}
 @media(max-width:620px){.twinkle{top:14%}}
 .twinkle span{position:absolute;top:4%;color:#fff9c6;text-shadow:0 0 5px #f28912,0 0 2px #ad5a15;font-size:clamp(15px,3cqw,33px);animation:glint 1.7s infinite alternate}
 @keyframes glint{from{opacity:.35;transform:scale(.55)}to{opacity:1;transform:translateY(5px) rotate(30deg)}}
+.show{position:absolute;inset:0;visibility:hidden;z-index:4;pointer-events:none}
+.show .skip{position:absolute;bottom:8px;right:8px;pointer-events:auto;font-size:14px;padding:5px 12px}
+#van{position:absolute;left:50%;bottom:3%;width:min(94%,570px);filter:drop-shadow(0 5px 3px #56301533)}
+#passenger{position:absolute;left:12.5%;bottom:40%;width:19.5%}
+#passenger svg{width:100%}
+#passenger .royal{position:absolute;left:30%;top:0;font-size:3cqw}
+.beacon{animation:beacon .55s alternate infinite}
+@keyframes beacon{to{filter:drop-shadow(0 0 9px #ff5636)}}
+#dancer{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);height:92%;width:100%;overflow:visible}
+.performing .utensil,.performing #meal,.performing .tableDrink{opacity:0}
+.performing #speech{max-width:28%;font-size:clamp(14px,2cqw,20px)}
+@media(max-width:680px){#dancer{height:78%}.performing #speech{max-width:90%;font-size:14px}#van{bottom:10%}}
+@media(prefers-reduced-motion:reduce){.beacon{animation:none}}
 </style>
 <button id="music" onclick="toggleMusic()" aria-label="Music and sound effects"></button><div id="app"></div><dialog id="modal"></dialog><div id="toast" hidden></div>
 <script>
@@ -175,7 +188,7 @@ function announcement(){
 }
 function home(){
  $('toast').hidden=true
- app.innerHTML='<div id=cover><div id=book><div id=choices>'+btn('Start Cooking!','choose()','red')+btn('How to Play','help()','green')+'</div></div>'+btn('🎆 News','announcement()','news')+'<footer>Created by Alaina @ copyrights<br>V.1.1.0 · Last updated December 31, 2026</footer></div>'
+ app.innerHTML='<div id=cover><div id=book><div id=choices>'+btn('Start Cooking!','choose()','red')+btn('How to Play','help()','green')+'</div></div>'+btn('🎆 News','announcement()','news')+'<footer>Created by Alaina @ copyrights<br>V.1.2.0 · Last updated December 31, 2026</footer></div>'
 }
 function help(){pop('How to play','<p>1. Pick a bowl or plate, or paint your own.</p><p>2. Tap or drag food to your cookware. Tap the cutting board, pick food, then tap three times to chop. Try a recipe from the menu or invent something wild!</p><p>3. Visit the aquarium or forest for fresh ingredients. There’s no timer.</p><p>4. Cook, serve and tap Taste it! Your tester gives stars, eggs and tokens. Trade them for diamonds or visit the shops!</p><p>5. Mix a drink at the drink station. Pour it and serve with a meal for two extra tokens, or serve it alone for fun.</p>Progress saves automatically on this browser.')}
 const dishes=['Ocean Prime','Christmas Bells','Dusty Rust','Flowery Nature','Flowery Vines','Seaside Waves','Luxury Deluxe','Christmas Power','New Year Fun','Easter Fun','Octagon','Kitchen Plate','My painting']

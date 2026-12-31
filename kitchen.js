@@ -165,7 +165,133 @@ function ratingSound(q){
   chime(207,.46,.75,98,.17)
  }
 }
+// Reactions live inside the verdict scene. Leaving or skipping cancels the sound.
+let stopShow=()=>{}
+function siren(){
+ if(s.muted||document.hidden||!window.AudioContext)return ()=>{}
+ playMusic()
+ const horn=audio.createOscillator(),volume=audio.createGain(),now=audio.currentTime
+ horn.type='sine'
+ horn.frequency.setValueAtTime(490,now)
+ for(let i=1;i<=9;i++)horn.frequency.exponentialRampToValueAtTime(i%2?775:490,now+i*.32)
+ volume.gain.setValueAtTime(0,now)
+ volume.gain.linearRampToValueAtTime(.062,now+.12)
+ volume.gain.setValueAtTime(.062,now+2.4)
+ volume.gain.linearRampToValueAtTime(0,now+3.12)
+ horn.connect(volume).connect(audio.destination)
+ horn.start();horn.stop(now+3.14)
+ return ()=>horn.disconnect()
+}
+function ambulance(){
+ return `<div id="van" aria-label="Ambulance">
+ <svg viewBox="0 0 420 230" stroke="#58382b" stroke-width="5" stroke-linejoin="round">
+ <ellipse cx="211" cy="214" rx="194" ry="11" stroke="none" fill="#68392242"/>
+ <g class="beacon"><path d="M187 42V25Q187 8 204 8H222Q239 8 239 25V42" fill="#ff6259"/>
+ <path d="M198 28V22L204 18" stroke="#fff5bd" fill="none" stroke-linecap="round"/>
+ <path d="M170 24l-14 -8m100 8 14 -8" stroke="#faad28" stroke-width="8" stroke-linecap="round"/></g>
+ <path fill="#fff9e9" d="M12 181V53Q12 35 33 35H252Q269 35 269 56H325Q340 56 350 75L375 120L400 128Q410 132 410 145V181Q410 194 392 194H28Q12 194 12 181Z"/>
+ <path fill="#ff7367" d="M12 147H410V172H12Z"/>
+ <path fill="#98e2e1" d="M285 71H323Q332 71 338 83L355 119H285Z"/>
+ <rect x="34" y="52" width="119" height="88" rx="16" fill="#a5e6ed"/>
+ <path d="M269 56V183M283 133h17" stroke-linecap="round"/>
+ <path fill="#ff6559" d="M211 118C141 74 194 44 211 74C231 43 282 77 211 118Z"/>
+ <path d="M177 90H199L207 80L217 101L225 90H245" fill="none" stroke="white" stroke-width="4"/>
+ <text x="211" y="138" text-anchor="middle" stroke="none" fill="#8d3931" font-size="16" font-weight="700">AMBULANCE</text>
+ <rect x="386" y="145" width="23" height="20" rx="7" fill="#ffe580"/>
+ ${[86,331].map(x=>`<g transform="translate(${x} 189)"><circle r="34" fill="#4b4650"/><circle r="19" fill="#fff3c9"/><path d="M-10 0H10M0 -10V10" stroke-linecap="round" stroke="#71b9b8"/></g>`).join('')}
+ </svg><div id="passenger"></div></div>`
+}
+function dancer(guest){
+ const head=guest.querySelector('svg').cloneNode(true)
+ const shirt=head.querySelector('path')
+ const colour=shirt.getAttribute('fill'),skin=head.querySelector('rect').getAttribute('fill')
+ shirt.remove()
+ head.removeAttribute('width')
+ const limb=(type,side)=>`<g class="${type}" data-side="${side}" fill="none" stroke-linejoin="round">
+ <path stroke="#503327" stroke-width="25"/><path stroke="${type==='arm'?colour:'#53547f'}" stroke-width="16"/>
+ <ellipse rx="${type==='arm'?12:18}" ry="11" fill="${type==='arm'?skin:'#ff7767'}" stroke="#503327" stroke-width="4"/></g>`
+ return `<svg id="dancer" viewBox="-170 -175 340 340" stroke-linecap="round">
+ <ellipse cy="144" rx="72" ry="10" fill="#62382044"/>
+ <g id="feet">${limb('leg',-1)+limb('leg',1)}</g>
+ <g id="torso">
+ ${limb('arm',-1)+limb('arm',1)}
+ <path d="M-29 -4Q0 -27 29 -4L42 65Q0 81 -42 65Z" fill="${colour}" stroke="#503327" stroke-width="5"/>
+ <text y="48" font-size="40" text-anchor="middle">⭐</text>
+ <g id="bobHead"><g transform="translate(-80 -125)">${head.innerHTML}</g>
+ ${s.perks.crown?'<text text-anchor="middle" y="-104" font-size="48">👑</text>':''}</g></g>
+ </svg>`
+}
+function dancePose(figure,ms){
+ const phase=ms*Math.PI/310,sway=Math.sin(phase),kick=Math.sin(phase*2)
+ const hop=23*Math.abs(kick),slide=32*sway
+ const spin=Math.max(0,Math.min(1,(ms-2220)/540))
+ const turn=Math.cos(spin*2*Math.PI)
+ figure.querySelector('#feet').setAttribute('transform',`translate(${slide} 0) scale(${turn} 1) translate(${-slide} 0)`)
+ figure.querySelector('#torso').setAttribute('transform',`translate(${slide} ${-hop}) scale(${turn} 1) rotate(${sway*13})`)
+ figure.querySelector('#bobHead').setAttribute('transform',`rotate(${-25*sway}) translate(0 ${-6*Math.abs(kick)})`)
+ for(const part of figure.querySelectorAll('[data-side]')){
+  const side=Number(part.dataset.side),arm=part.classList.contains('arm')
+  const lift=Math.max(0,kick*side)
+  const x=arm?side*(113+7*kick):slide+side*(32+70*lift)
+  const y=arm?-14+side*65*sway:133-hop-70*lift
+  const path=arm?`M${side*26} 11L${side*81} ${28+28*side*sway}L${x} ${y}`:
+   `M${slide+side*17} ${51-hop}L${slide+side*(39+20*lift)} ${93-hop-lift*42}L${x} ${y}`
+  for(const p of part.querySelectorAll('path'))p.setAttribute('d',path)
+  part.querySelector('ellipse').setAttribute('cx',x)
+  part.querySelector('ellipse').setAttribute('cy',y)
+ }
+}
+function showReaction(q){
+ const room=$('room'),guest=$('guest'),rescue=q===1
+ let running=true,quiet=()=>{}
+ const layer=document.createElement('div')
+ layer.className='show'
+ layer.innerHTML=(rescue?ambulance():dancer(guest))+'<button class="skip">Skip</button>'
+ room.append(layer)
+ const finish=()=>{
+  running=false;quiet();layer.remove()
+  room.classList.remove('performing')
+  guest.style.visibility=rescue?'hidden':''
+  stopShow=()=>{}
+ }
+ stopShow=finish
+ layer.querySelector('.skip').onclick=finish
+ const van=$('van'),figure=$('dancer')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const start=performance.now()
+ let loaded=false,started=false
+ function tick(now){
+  if(!running)return
+  if(!room.isConnected){finish();return}
+  const t=now-start
+  if(t<490){requestAnimationFrame(tick);return}
+  if(!started){
+   started=true
+   layer.style.visibility='visible'
+   room.classList.add('performing')
+   if(rescue)quiet=siren()
+   else guest.style.visibility='hidden'
+  }
+  const ms=t-490
+  if(ms>(reduced?1550:rescue?3540:4080)){finish();return}
+  if(rescue){
+   const travel=Math.max(0,1-ms/950)**2*-1+Math.max(0,(ms-2270)/1250)**2
+   van.style.transform='translateX(-50%) translateX('+(reduced?0:travel*105)+'cqw)'
+   if(!loaded&&(ms>=970||reduced)){
+    loaded=true
+    const seat=$('passenger'),box=guest.getBoundingClientRect()
+    seat.innerHTML=guest.innerHTML
+    guest.style.visibility='hidden'
+    const dest=seat.getBoundingClientRect()
+    if(!reduced)seat.animate([{transform:`translate(${box.left-dest.left+(box.width-dest.width)/2}px,${box.top-dest.top+(box.height-dest.height)/2}px) scale(${box.width/dest.width})`},{transform:'translateY(-25%) scale(1.2)',offset:.7},{transform:'none'}],{duration:660, easing:'ease-in-out'})
+   }
+  }else dancePose(figure,reduced?180:ms)
+  requestAnimationFrame(tick)
+ }
+ requestAnimationFrame(tick)
+}
 function react(q){
+ if(q===1||q===5)showReaction(q)
  ratingSound(q)
  const guest=$('guest')
  guest.classList.add(q>3?'delighted':q<3?'dislike':'nod')
