@@ -139,6 +139,23 @@ main{padding-bottom:62px}
 #guest .royal{position:absolute;top:1%;left:50%;transform:translateX(-50%) rotate(-9deg);font-size:clamp(32px,6cqw,68px);line-height:1}
 #room.party:before{content:"";position:absolute;inset:0 0 auto;height:8%;background:repeating-linear-gradient(90deg,#f98f86 0 5%,#ffd566 5% 10%,#86d6c1 10% 15%);mask:conic-gradient(from 330deg at 50% 100%,black 60deg,transparent 0) 0 0/5% 100%}
 #room.party:after{content:"🎈🎈";position:absolute;left:2%;top:22%;font-size:clamp(25px,5cqw,52px);animation:bob 1s infinite alternate}
+.glass{width:100%;pointer-events:none}
+.bar{display:grid;grid-template-columns:36% 1fr;gap:18px;align-items:stretch}
+.bar .panel{width:100%}
+.counter{background:linear-gradient(#fdf7de 0 55%,#fbdab2 55% 57%,#ffebcf 57%)}
+#sample{max-width:235px;margin:auto}
+.mixers button{padding:8px 14px}
+.swatch{display:inline-block;width:15px;height:15px;border:1px solid;border-radius:50%;margin-right:6px}
+.cupChoice{width:108px;padding:5px;font-size:15px;vertical-align:middle}
+.barLink .glass{width:45px;display:inline-block;vertical-align:middle;margin:-9px 6px -7px 0}
+.tableDrink,#solo{position:absolute;bottom:5%;width:min(16%,133px);right:14%;filter:drop-shadow(0 3px 2px #522c3440)}
+#solo{width:min(26%,170px);left:50%;transform:translateX(-50%);right:auto}
+@media(max-width:720px){.bar{display:block}.counter{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;position:sticky;top:0;z-index:2}.counter h2{font-size:18px;max-width:45%}#sample{width:90px}.cupChoice{width:90px;font-size:13px}.tableDrink{right:4%;width:21%}#solo{width:34%}}
+#speech{z-index:2}
+.twinkle{position:absolute;inset:0;pointer-events:none}
+@media(max-width:620px){.twinkle{top:14%}}
+.twinkle span{position:absolute;top:4%;color:#fff9c6;text-shadow:0 0 5px #f28912,0 0 2px #ad5a15;font-size:clamp(15px,3cqw,33px);animation:glint 1.7s infinite alternate}
+@keyframes glint{from{opacity:.35;transform:scale(.55)}to{opacity:1;transform:translateY(5px) rotate(30deg)}}
 </style>
 <button id="music" onclick="toggleMusic()" aria-label="Music and sound effects"></button><div id="app"></div><dialog id="modal"></dialog><div id="toast" hidden></div>
 <script>
@@ -158,9 +175,9 @@ function announcement(){
 }
 function home(){
  $('toast').hidden=true
- app.innerHTML='<div id=cover><div id=book><div id=choices>'+btn('Start Cooking!','choose()','red')+btn('How to Play','help()','green')+'</div></div>'+btn('🎆 News','announcement()','news')+'<footer>Created by Alaina @ copyrights<br>V.1.0.0 · Last updated December 30, 2026</footer></div>'
+ app.innerHTML='<div id=cover><div id=book><div id=choices>'+btn('Start Cooking!','choose()','red')+btn('How to Play','help()','green')+'</div></div>'+btn('🎆 News','announcement()','news')+'<footer>Created by Alaina @ copyrights<br>V.1.1.0 · Last updated December 31, 2026</footer></div>'
 }
-function help(){pop('How to play','<p>1. Pick a bowl or plate, or paint your own.</p><p>2. Tap or drag food to your cookware. Tap the cutting board, pick food, then tap three times to chop. Try a recipe from the menu or invent something wild!</p><p>3. Visit the aquarium or forest for fresh ingredients. There’s no timer.</p><p>4. Cook, serve and tap Taste it! Your tester gives stars, eggs and tokens. Trade them for diamonds or visit the shops!</p>Progress saves automatically on this browser.')}
+function help(){pop('How to play','<p>1. Pick a bowl or plate, or paint your own.</p><p>2. Tap or drag food to your cookware. Tap the cutting board, pick food, then tap three times to chop. Try a recipe from the menu or invent something wild!</p><p>3. Visit the aquarium or forest for fresh ingredients. There’s no timer.</p><p>4. Cook, serve and tap Taste it! Your tester gives stars, eggs and tokens. Trade them for diamonds or visit the shops!</p><p>5. Mix a drink at the drink station. Pour it and serve with a meal for two extra tokens, or serve it alone for fun.</p>Progress saves automatically on this browser.')}
 const dishes=['Ocean Prime','Christmas Bells','Dusty Rust','Flowery Nature','Flowery Vines','Seaside Waves','Luxury Deluxe','Christmas Power','New Year Fun','Easter Fun','Octagon','Kitchen Plate','My painting']
 const colors=['#83dcd8','#ff8b82','#da976f','#f8b5ce','#abc978','#9cd5ee','#efc768','#93c39b','#ff9583','#dfbcf1','#fed79b','#fffdfa','#fff']
 function dish(n,filled=false){
@@ -190,7 +207,13 @@ const names='Tomato Carrot Broccoli Mushroom Potato Corn Onion Noodles Milk Flou
 
 const tools=['Soup pot','Frying pan','Oven','Chop','Stir','Blend','Wash'],symbols=['🍲','🍳','♨️','🔪','🥄','🌀','🚰']
 const recipes=[['Butter steak',[28,10,13],1],['Garden soup',[0,1,2,13],0],['Seafood noodles',[7,17,15],1],['Forest roast',[22,4,10],2],['Berry cake',[9,8,11,14],2],['Mushroom soup',[3,6,8],0]]
+const permanent=id=>['book','basket','fancy','tropical','boba','tips'].includes(id)
 const offers=[
+ ['fancy','🏆','Royal cup set',1,'Unlock the Royal pearl and Sunrise cups at the drink station.'],
+ ['tropical','🥭','Tropical flavours',1,'Add mango, dragon fruit and kiwi to the drink menu.'],
+ ['boba','🧋','Bubble tea kit',2,'Add chewy boba, star jelly or flower ice to drinks.'],
+ ['tips','🪙','Golden tip jar',2,'Earn five extra eggs for every meal with a drink.'],
+ ['twinkle','✨','Starlight dining',1,'Light up the tasting room with twinkling gold stars.'],
  ['book','📖','Secret recipes',1,'Add four five-star recipes to your kitchen menu.'],
  ['crown','👑','Royal tasting',1,'Give every guest a little golden crown.'],
  ['pot','🌈','Rainbow cookware',1,'Paint your cookware in candy colours.'],
@@ -203,9 +226,9 @@ const recipeBook=()=>s.perks.book?recipes.concat(secretRecipes):recipes
 const capacity=()=>s.perks.basket?40:20
 function boutique(){
  window.scrollTo(0,0)
- frame('Diamond shop',btn('← Kitchen','kitchen()')+btn('Get diamonds','exchange()','green')+
+ frame('Diamond shop',btn('← Kitchen','kitchen()')+btn('🥤 Drink station','station()')+btn('Get diamonds','exchange()','green')+
  '<p>Buy once, keep forever. You have <b id="balance">'+s.gems+' 💎</b></p><div class="perks">'+offers.map(([id,icon,name,price,desc],i)=>{
- const owned=id in s.perks, fixed=id==='basket'||id==='book'
+ const owned=id in s.perks, fixed=permanent(id)
  return '<section><i>'+icon+'</i><h2>'+name+'</h2><p>'+desc+'</p>'+
  (owned&&fixed?'<b>✓ Unlocked</b>':btn(owned?(s.perks[id]?'✓ On · Turn off':'Turn on'):'Unlock · '+price+' 💎','unlock('+i+')',owned?'green':'red'))+'</section>'
  }).join('')+'</div>'+btn('Other shops','shop()'))
@@ -213,7 +236,7 @@ function boutique(){
 function unlock(i){
  const [id,,name,price]=offers[i]
  if(id in s.perks){
-  if(id==='basket'||id==='book')return
+  if(permanent(id))return
   s.perks[id]=!s.perks[id]
  }else{
   if(s.gems<price){exchange();$('status').textContent='You need '+(price-s.gems)+' more 💎 for '+name;return}
@@ -282,10 +305,10 @@ function readyDish(){return '<div class="ready-dish">'+setting(s.food)+'</div>'}
 function kitchen(cooking=false){
 save()
 
-frame((s.decor.art||'')+' My kitchen '+(s.decor.statue||''),btn('📖 Menu','menu()')+btn('🐟 Aquarium','explore(0)')+btn('🌳 Forest','explore(3)')+btn('🛍️ Shops','shop()')+btn('💎 Diamond shop','boutique()')+btn('Exchange','exchange()')+
+frame((s.decor.art||'')+' My kitchen '+(s.decor.statue||''),btn('📖 Menu','menu()')+drinkButton()+btn('🐟 Aquarium','explore(0)')+btn('🌳 Forest','explore(3)')+btn('🛍️ Shops','shop()')+btn('💎 Diamond shop','boutique()')+btn('Exchange','exchange()')+
 '<div class=kitchen><section class=panel><h2>Pantry</h2>'+item(28)+names.slice(0,13).map((_,i)=>item(i)).join('')+'<h3>Seasonings</h3>'+[13,14,15,16].map(item).join('')+'</section>'+
 '<section class="panel middle" style="background:'+(s.decor.tile||'#ffedd4')+'"><small>'+(s.cooked?'Ready to serve!':'Tap or drag food and tools here')+'</small>'+(s.cooked&&!cooking?readyDish():cookware())+'<b>'+s.tool+' · '+(s.cooked?mealTitle(s.food):s.food.length+' / 8')+'</b><br>'+btn('↶ Undo','undo()')+btn('🔥 Cook','cook()','red')+btn('Serve!','serve()','green')+'<small>'+s.actions.join(' · ')+'</small>'+btn((s.cooked?'Change dish · ':dish(s.dish))+dishes[s.dish],'choose()')+'</section>'+
-'<section class=panel><h2>Kitchen tools</h2>'+tools.map((_,i)=>item(i+30)).join('')+'<h3>My basket</h3>'+([...new Set(s.bag)].map(item).join('')||'Visit the forest, aquarium or dessert shop.')+cup()+board()+'</section></div>')
+'<section class=panel><h2>Kitchen tools</h2>'+tools.map((_,i)=>item(i+30)).join('')+'<h3>My basket</h3>'+([...new Set(s.bag)].map(item).join('')||'Visit the forest, aquarium or dessert shop.')+board()+'</section></div>')
 document.querySelectorAll('.item').forEach(b=>{
 b.onclick=e=>{if(!e.detail)add(+b.dataset.id)}
 b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);let ghost=document.createElement('div');ghost.id='ghost';ghost.innerHTML=b.firstChild.innerHTML;document.body.append(ghost)
@@ -294,7 +317,7 @@ b.onlostpointercapture=()=>ghost.remove()
 b.onpointerup=v=>{ghost.remove();let el=document.elementFromPoint(v.clientX,v.clientY);if(el?.closest('#board'))placeFood(+b.dataset.id);else if(b.contains(el)||el?.closest('.middle'))add(+b.dataset.id)}
 }})
 }
-function cup(){let n=s.decor.cup;return n?'<svg width="75" viewBox="0 0 90 64"><g stroke="#58382b" stroke-width="4" fill="none"><circle cx="68" cy="28" r="15"/><path fill="'+['','#fff','#343143','#ffdb83','#e4bbdf','#f29f96','#9ddbcc','#efbc84','#b5c8ee'][n]+'" d="M8 6H66Q65 58 52 58H22Q8 54 8 6Z"/></g><text x="37" y="39" text-anchor="middle">'+['','','','★','✿','♥','≡','•','•••'][n]+'</text></svg>':''}
+
 function add(i,cut=false){
 if(i===33)return sliceFood()
 if(i<30&&s.aim)return placeFood(i)
@@ -383,12 +406,12 @@ function cutlery(){
  return [fork,knife].map((shape,i)=>'<span aria-hidden="true" class="utensil '+(i?'knife':'fork')+'"><svg viewBox="0 0 40 116" fill="#e2eff5" stroke="#633d30" stroke-width="3" stroke-linejoin="round">'+shape+handle+'</svg></span>').join('')
 }
 function room(i,q,speech,food){
-return '<div id="room" class="scene '+(s.perks.party?'party':'')+'"><div id="guest">'+face(i,q,300)+(s.perks.crown?'<span class="royal">👑</span>':'')+'</div>'+cutlery()+'<div id="speech">'+speech+'</div>'+setting(food,true)+'</div>'
+return '<div id="room" class="scene '+(s.perks.party?'party':'')+'"><div id="guest">'+face(i,q,300)+(s.perks.crown?'<span class="royal">👑</span>':'')+'</div>'+cutlery()+'<div id="speech">'+speech+'</div>'+(food?setting(food,true)+tableDrink():'<div id="solo">'+glass(s.drink.cup,s.drink)+'</div>')+(s.perks.twinkle?stars():'')+'</div>'
 }
 function serve(){
 if(!s.cooked)return note('Cook your food first!')
 if(s.prep!=null||s.aim)return note('Finish or cancel chopping first!')
-frame('The tester · '+people[s.tester],room(s.tester,4,greetings[s.tester],s.food)+btn('Taste it!','taste()','red')+btn('Next guest','s.tester=(s.tester+1)%9;save();serve()')+btn('Kitchen','kitchen()'))
+frame('The tester · '+people[s.tester],room(s.tester,4,greetings[s.tester],s.food)+btn('Taste it!','taste()','red')+btn(s.drink?'Edit drink':'Add drink','station()')+btn('Next guest','s.tester=(s.tester+1)%9;save();serve()')+btn('Kitchen','kitchen()'))
 window.scrollTo(0,0)
 }
 function verdict(){
@@ -397,19 +420,21 @@ let f=s.food,has=i=>f.includes(i),salt=f.filter(i=>[13,15].includes(i)).length,o
 let r=matchingRecipe(f)
 let q=salt>1||f.filter(i=>i===16).length>1?1:odd?2:r?5:Math.min(5,new Set(f).size+(s.actions.length?1:0))
 let feedback=review(q,salt>1,odd,f.filter(i=>i===16).length>1)
-let i=s.tester;s.eggs+=q*5;s.tokens+=q*2;s.count++;s.food=[];s.actions=[];s.cooked=false;s.tester=(i+1)%9;save()
-frame(people[i]+'’s verdict',room(i,q,feedback,f)+cup()+'<h2>'+(r?r[0]:mealTitle(f))+' · '+'⭐'.repeat(q)+'</h2><p>+'+q*5+' 🥚　+'+q*2+' 🎟️</p>'+btn('Cook again','kitchen()','green')+btn('Shops','shop()'));s.chopped=[];save();react(q)}
+const eggs=q*5+(s.drink&&s.perks.tips?5:0),tokens=q*2+(s.drink?2:0)
+let i=s.tester;s.eggs+=eggs;s.tokens+=tokens;s.count++;s.food=[];s.actions=[];s.cooked=false;s.tester=(i+1)%9;save()
+frame(people[i]+'’s verdict',room(i,q,feedback,f)+(s.drink?'<p>'+drinkName(s.drink)+' · Drink bonus included</p>':'')+'<h2>'+(r?r[0]:mealTitle(f))+' · '+'⭐'.repeat(q)+'</h2><p>+'+eggs+' 🥚　+'+tokens+' 🎟️</p>'+btn('Cook again','kitchen()','green')+btn('Shops','shop()'));s.drink=null;s.chopped=[];save();react(q)}
 const stock=[
 ['🍰 Strawberry cake','bag',25,15,'eggs'],['🍦 Ice cream','bag',26,7,'eggs'],['🍮 Pudding','bag',27,5,'tokens'],
 ['🌸 Rose checks','wall',1,10,'eggs'],['🫐 Blue checks','wall',2,10,'tokens'],['🍃 Mint checks','wall',3,10,'eggs'],
 ['◩ Marble tiles','tile','repeating-linear-gradient(135deg,#fafafa,#dce4ec 35px,#fff 37px)',1,'gems'],
 ['🗿 Statue','statue','🗿',20,'eggs'],['🖼️ Landscape','art','🖼️',8,'tokens'],['🎨 Art kit','art','🎨',0,'eggs'],['🐈 Cat statue','statue','🐈',1,'gems'],...['White','Black','Starry','Pattern','Heart','Line','Small','Dot'].map((name,i)=>[name+' cup','cup',i+1,0,'eggs'])]
 const money={eggs:'🥚',tokens:'🎟️',gems:'💎'}
-function shop(){frame('Little shops',btn('💎 Diamond shop','boutique()','green')+'<h2>Desserts</h2>'+stock.map(([label,key,value,cost,m],i)=>(i===3?'<h2>Decorations</h2>':i===11?'<h2>Free cups</h2>':'')+btn((key==='bag'?foodArt(value)+label.slice(2):label)+'<small>'+(s.owned.includes(i)?s.decor[key]===value?'Remove':'Use':cost?cost+money[m]:'Free')+'</small>','buy('+i+')')).join('')+'<p>'+btn('Exchange','exchange()')+btn('Back to kitchen','kitchen()','green')+'</p>')}
+function shop(){frame('Little shops',btn('💎 Diamond shop','boutique()','green')+'<h2>Desserts</h2>'+stock.map(([label,key,value,cost,m],i)=>(i===3?'<h2>Decorations</h2>':i===11?'<h2>Free cups</h2>':'')+btn((key==='cup'?glass(value)+cupStyles[value-1][0]:key==='bag'?foodArt(value)+label.slice(2):label)+'<small>'+(s.owned.includes(i)?s.decor[key]===value?'Remove':'Use':cost?cost+money[m]:'Free')+'</small>','buy('+i+')',key==='cup'?'cupChoice':'')).join('')+'<p>'+btn('Exchange','exchange()')+btn('Back to kitchen','kitchen()','green')+'</p>')}
 function buy(i){let [label,key,value,cost,m]=stock[i]
 if(!s.owned.includes(i)){if(s[m]<cost)return note('Cook more dishes to earn '+money[m]);if(key==='bag'&&s.bag.length>=capacity())return note('Basket full!')
 s[m]-=cost;if(key==='bag')s.bag.push(value);else s.owned.push(i)}
 if(key!=='bag')s.decor[key]=s.decor[key]===value?null:value
+if(key==='cup'){if(s.draft)s.draft.cup=s.decor.cup||1;if(s.drink)s.drink.cup=s.decor.cup||1}
 save();shop();note(key==='bag'?'Added to your basket':'Kitchen updated!')}
 function exchange(){pop('Diamond exchange','<p>You have '+s.eggs+' 🥚 and '+s.tokens+' 🎟️</p>'+btn('100 🥚 → 1 💎','trade(0)')+btn('50 🎟️ → 1 💎','trade(1)')+'<p id=status></p>'+btn('Visit diamond shop','modal.close();boutique()','green'))}
 function trade(i){let m=i?'tokens':'eggs',cost=i?50:100;if(s[m]<cost){$('status').textContent='You need '+(cost-s[m])+' more '+m;return}
@@ -418,3 +443,4 @@ home()
 announcement()
 </script>
 <script src="kitchen.js"></script>
+<script src="drinks.js"></script>
