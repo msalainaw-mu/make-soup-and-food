@@ -10,6 +10,7 @@ const score=[
 [43,53,59, 65,69,74,71,67,62],[48,55,64, 72,0,0,0,0,0]]
 let audio,nextBeat=0,beat=0,musicTimer
 function playMusic(){
+ if($('wishWall'))return
  if(s.muted||document.hidden||!window.AudioContext)return
  if(!audio)audio=new AudioContext()
  audio.resume()

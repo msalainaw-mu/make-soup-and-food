@@ -1,0 +1,44 @@
+.wishEntry{background:linear-gradient(120deg,#fff1a9,#ffcee3)}
+#wishGallery canvas{border:none;border-radius:0;display:block;width:90px}
+#wishWall #placePreview{position:absolute;pointer-events:none;width:var(--noteWidth);opacity:.8}
+#wishWall #placePreview[hidden]{display:none}
+#syncStatus:empty{display:none}
+#wishWall{position:relative;isolation:isolate;min-height:100dvh;display:flex;flex-direction:column;color:#493d58;background:radial-gradient(ellipse at 48% 50%,#fff2d8 0%,#fde6dd 35%,#dfdbf3 72%,#9ecbe2);overflow:hidden}
+#wishWall:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(#fff9 1px,transparent 1.6px);background-size:24px 24px}
+#wishWall button{font-size:16px;padding:7px 13px;border-color:#594257;box-shadow:0 3px #594257}
+.wallTop{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:12px 2%;text-align:left}
+.wallTop h1{background:#fff9e8;border:3px solid #68516c;border-radius:45% 36% 38% 42%;color:#825371;text-align:center;margin:0;padding:8px 29px;box-shadow:0 5px #aa7995;font-size:clamp(30px,4vw,54px);transform:rotate(-2deg)}
+.wallTop h1 span{color:#ffbf41;text-shadow:1px 2px #865530}
+#wallSettings{text-align:right}
+#wallHint{font-size:16px;margin:6px auto;padding:5px 12px;max-width:95%;background:#fffaf1bf;border-radius:16px}
+#pinboard{position:relative;flex:auto;min-height:360px;--noteWidth:112px;touch-action:manipulation}
+#wishWall[data-mode=place] #pinboard{cursor:crosshair;outline:3px dashed #835e8355;outline-offset:-6px}
+#pinboard:empty:before{content:'✧';font-size:115px;position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);color:#fff9e2;text-shadow:0 3px #f0bb83;pointer-events:none}
+#wishWall canvas,#bigWish{border:0;border-radius:2px;display:block;box-shadow:1px 5px 10px #63496940}
+#wishWall .wNote{position:absolute;width:var(--noteWidth);margin:0;left:calc((100% - var(--noteWidth))*var(--x));top:calc((100% - var(--noteWidth)*1.2)*var(--y));background:none;border:none;padding:0;box-shadow:none;rotate:var(--tilt);border-radius:0}
+.wNote:before,#bench:before{content:'';position:absolute;top:-6px;left:27%;width:46%;height:16px;rotate:-6deg;background:repeating-linear-gradient(45deg,#ffaf9bc9 0 6px,#ffdbafde 6px 12px);box-shadow:0 1px 2px #67424e44}
+.wNote:hover,.wNote:focus{z-index:2}
+#wallBottom{background:#fff9eb;border-top:3px solid #72556b;padding:12px;display:flex;align-items:center;justify-content:center;gap:10px 3vw;flex-wrap:wrap}
+#wallBottom b{color:#8f4d68;font-size:20px}
+#wallBottom p{line-height:1.6;font-size:26px}
+#wallBottom .paperChoice{background:none;border:none;box-shadow:none;padding:4px}
+.paperChoice canvas{width:clamp(51px,6vw,84px);margin:0 auto 8px;rotate:3deg}
+.paperChoice:nth-child(odd) canvas{rotate:-4deg}
+#wallBottom .paperRow{display:flex;justify-content:center}
+.samples i{display:inline-block;width:24px;height:34px;clip-path:polygon(50% 0,85% 32%,85% 100%,15% 100%,15% 32%)}
+#bench:not([hidden]){display:block;position:relative;margin:auto;width:min(85vw,43dvh,440px);padding:6px 0 15px}
+#wishPaper{width:100%;cursor:crosshair}
+#bigWish{width:min(75vw,48dvh);margin:14px auto}
+.ruleText{display:inline-block;text-align:left;font-size:20px}
+#wallBottom .ink{padding:0;width:28px;height:28px;border:2px solid #fff;margin:4px;box-shadow:0 1px 2px #62455d88}
+#wallBottom .chosen{outline:3px solid #523549}
+#decalTray{display:grid;grid-template-columns:repeat(6,1fr)}
+#decalTray button{font-size:26px;line-height:1;padding:5px;box-shadow:none;background:none;border:0;margin:0;touch-action:none}
+#decalGhost{pointer-events:none;position:fixed;transform:translate(-50%,-50%);font-size:48px;z-index:9}
+#little{width:74px}
+#frost{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3;mask-image:linear-gradient(#000, #000 65%,transparent 90%)}
+#frost span{position:absolute;top:-40px;color:white;text-shadow:0 0 5px #a5cadf;animation:winter linear infinite;opacity:.86}
+@keyframes winter{0%{transform:translate(-22px,0) rotate(0)}50%{transform:translate(24px,48vh) rotate(99deg)}100%{transform:translate(-12px,110vh) rotate(210deg)}}
+@media(max-width:920px){.wallTop{grid-template-columns:1fr 1fr}.wallTop h1{grid-row:1;grid-column:1/-1;font-size:30px;justify-self:center;margin-bottom:10px}.previewTools{display:none}#wishWall button{font-size:14px;padding:6px 8px;margin:3px}#pinboard{--noteWidth:81px;min-height:300px}#wallBottom{gap:6px;padding:7px}#wallBottom b{font-size:16px}#wallHint{font-size:14px;margin:3px auto}#wallBottom .ink{width:24px;height:24px;padding:0}#decalTray button{font-size:22px;padding:4px;margin:0}#decalTray{grid-template-columns:repeat(6,1fr)}#bench:not([hidden]){width:min(78vw,37dvh)}}
+@media(max-width:560px){.wallTop{padding:7px;grid-template-columns:auto 1fr}.wallTop h1{font-size:24px;padding:4px 16px}#wallSettings button{font-size:12px;padding:6px 4px}#wallBottom .paperChoice{width:20vw;padding:0}#wallBottom .paperChoice canvas{width:15vw}#wishWall[data-mode=edit] .wallTop h1{display:none}#wishWall[data-mode=edit] #wallBottom b{display:none}#wishWall[data-mode=edit] .wallTop{display:flex;justify-content:space-between}#wishWall[data-mode=edit] #wallBottom{gap:2px}}
+@media(prefers-reduced-motion:reduce){#frost span{animation:none;display:none}}
