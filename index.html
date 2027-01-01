@@ -69,9 +69,13 @@ h1,h2,h3{font-weight:650}
 .setting>svg{position:absolute;inset:15% 0;width:100%}
 .setting .finished{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);transform:translate(-50%,-50%);filter:drop-shadow(0 2px 2px #66351055)}
 .setting.bowl .finished{top:auto;bottom:calc(100% - var(--y) - var(--h)/2);transform:translateX(-50%)}
-.setting.bowl .liquid{height:var(--h);clip-path:ellipse(49% 47% at 50% 49%)}
+.setting.bowl .liquid{height:var(--h);border-radius:50%;box-shadow:inset 0 3px 5px #6b2b1377,inset 0 -2px 3px #fff5bd88}
+.brothLight{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+.setting.bowl .liquid .topping{transform-origin:center;filter:drop-shadow(0 2px 1px #69290566);mask-image:linear-gradient(black 56%,transparent 84%)}
+.setting.bowl .liquid .fillet{background-size:400% 400%!important}
 .setting.bowl .finished:not(.liquid){height:39%;bottom:calc(100% - var(--y) - var(--h)/2 - 10%);clip-path:ellipse(51% 71% at 50% 2%)}
-.setting.plate:has(.liquid)::after{content:"";position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:calc(var(--w)*.88);height:calc(var(--h)*.88);border-radius:50%;box-shadow:inset 0 3px 6px #7b40165c,0 1px 1px #fff8df,0 0 0 3px #fdf0cd;pointer-events:none}
+.setting.plate .liquid{width:calc(var(--w)*.9);height:calc(var(--h)*.9);overflow:hidden;border-radius:50%;box-shadow:inset 1px 4px 9px #73340999,inset 0 -2px 3px #fff6ca99,0 1px 2px #fff8db}
+.setting.plate .liquid .topping{height:auto!important;aspect-ratio:1;filter:drop-shadow(1px 3px 2px #75340c77)}
 .ready-dish{display:grid;place-items:center;aspect-ratio:320/210;width:100%;max-width:430px;margin:auto}
 .ready-dish .setting{width:65%;animation:present .38s ease-out}
 .ready-dish .bowl{width:76%;margin:-6% 0;transform:translateY(6%)}
@@ -198,7 +202,7 @@ function announcement(){
 }
 function home(){
  $('toast').hidden=true
- app.innerHTML='<div id=cover><div id=book><div id=choices>'+btn('Start Cooking!','choose()','red')+btn('How to Play','help()','green')+'</div></div>'+btn('🎆 News','announcement()','news')+'<footer>Created by Alaina @ copyrights<br>V.1.5.0 · Last updated January 1, 2027</footer></div>'
+ app.innerHTML='<div id=cover><div id=book><div id=choices>'+btn('Start Cooking!','choose()','red')+btn('How to Play','help()','green')+'</div></div>'+btn('🎆 News','announcement()','news')+'<footer>Created by Alaina @ copyrights<br>V.1.6.0 · Last updated January 1, 2027</footer></div>'
 }
 function help(){pop('How to play','<p>1. Pick a bowl or plate, or paint your own.</p><p>2. Tap or drag food to your cookware. Tap the cutting board, pick food, then tap three times to chop. Try a recipe from the menu or invent something wild!</p><p>3. Open Minigames to decorate a wish or catch ingredients in the aquarium and forest. There’s no timer.</p><p>4. Cook, serve and tap Taste it! Your tester gives stars, eggs and tokens. Trade them for diamonds or visit the shops!</p><p>5. Mix a drink at the drink station. Pour it and serve with a meal for two extra tokens, or serve it alone for fun.</p>Progress saves automatically on this browser.')}
 const dishes=['Ocean Prime','Christmas Bells','Dusty Rust','Flowery Nature','Flowery Vines','Seaside Waves','Luxury Deluxe','Christmas Power','New Year Fun','Easter Fun','Octagon','Kitchen Plate','My painting']
@@ -322,7 +326,7 @@ const interiors=[
 function setting(food,table=false){
  const bowl=s.dish<4||(s.dish===12&&s.bowl)
  const [x,y,w,h]=interiors[s.dish]||(bowl?[50,37,90,24]:[50,49,59,38])
- return `<div ${table?'id="meal"':''} class="setting ${bowl?'bowl':'plate'}" style="--x:${x}%;--y:${y}%;--w:${w}%;--h:${h}%">${dish(s.dish,true)}${plating(food,true)}</div>`
+ return `<div ${table?'id="meal"':''} class="setting ${bowl?'bowl':'plate'}" style="--x:${x}%;--y:${y}%;--w:${w}%;--h:${h}%">${dish(s.dish,true)}${plating(food,true,bowl)}</div>`
 }
 function readyDish(){return '<div class="ready-dish">'+setting(s.food)+'</div>'}
 function kitchen(cooking=false){

@@ -355,7 +355,40 @@ function mainFoods(items){
 function mealTile(n){
  return 'background-image:url(meals.png);background-size:400% 400%;background-position:'+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%'
 }
-function plating(items,cooked){
+function servedSoup(items,parts,title,bowl){
+ const palette=items.includes(0)?['#ffb032','#da4916','#8b220d']:items.includes(8)?['#fff4cc','#e9ba78','#976035']:items.includes(15)?['#ed9b38','#9e4518','#572011']:['#fff07c','#f69b1c','#aa440c']
+ const [light,mid,dark]=palette
+ let seed=123
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ let surface=''
+ for(let i=0;i<(bowl?150:470);i++){
+  const x=rand()*600,y=rand()*(bowl?100:600),r=rand()**3*7+1
+  surface+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+r*(bowl ? .49:.9)+'" fill="'+(i%3?light:dark)+'" opacity=".52" stroke="#fff6cd" stroke-opacity=".45"/>'
+ }
+ const gloss='<svg class="brothLight" viewBox="0 0 600 '+(bowl?100:600)+'" preserveAspectRatio="none">'+surface+'<path transform="scale(1 '+(bowl?1:6)+')" d="M44 39Q68 21 180 14M402 85Q518 79 552 60M95 64l39 6M493 30l22 3" fill="none" stroke="#fff9da" vector-effect="non-scaling-stroke" stroke-width="1.6" stroke-linecap="round" opacity=".72"/></svg>'
+ let layers=''
+ const count=parts.length
+ parts.forEach((id,i)=>{
+  const angle=i*2.4
+  const x=bowl?(i===0?count===2?38:50:i%2?25:75):i?50+29*Math.cos(angle):50
+  const y=bowl?(i?42:30):i?50+28*Math.sin(angle):50
+  if([0,1,4,5,6].includes(id)){
+   const [base,shade,shine]=[['#f54721','#b8220b','#ffad60'],['#ff8c17','#d54c05','#ffd26d'],,,['#ffe4a2','#c98a3d','#fff6cf'],['#ffc800','#ed8400','#fff280'],['#fff1d9','#c98859','#fffef2']][id]
+   for(let j=0;j<3;j++){
+    const a=(i+j*count)*Math.PI*2/(3*count)+.42
+    const cx=bowl?(count===2&&i?70:x)+(j-1)*(i?9:14):50+(19+rand()*17)*Math.cos(a)
+    const cy=bowl?35+rand()*32:50+(18+rand()*17)*Math.sin(a)
+    layers+='<i data-food="'+id+'" style="position:absolute;left:'+cx+'%;top:'+cy+'%;width:'+(id===5?5:i?9:13)+'%;aspect-ratio:1.45;transform:translate(-50%,-65%) rotate('+(rand()*54-27)+'deg);background:linear-gradient(155deg,'+shine+' 12%,'+base+' 35%,'+shade+' 83%);border-radius:36% 45% 28% 33%;box-shadow:inset 1px 1px 2px #fff8,0 2px 2px #87290066;opacity:.94"></i>'
+   }
+   return
+  }
+  const width=bowl?(i?25:count===1?48:40):(i?32:55)
+  const art=id===17?'<span class="fillet" style="'+mealTile(13)+'"></span>':foodArt(id,true)
+  layers+='<span class="topping" data-food="'+id+'" style="left:'+(bowl&&count===2&&i?70:x)+'%;top:'+y+'%;width:'+width+'%;height:'+width*5.2+'%;transform:translate(-50%,-50%) rotate('+(i%2?-12:8)+'deg);z-index:'+(i?1:2)+'">'+art+'</span>'
+ })
+ return '<span class="finished composed liquid" role="img" aria-label="'+title+'" style="background:radial-gradient(ellipse at 42% 42%,'+light+','+mid+' 58%,'+dark+' 88%)">'+gloss+layers+'</span>'
+}
+function plating(items,cooked,inBowl){
  if(!cooked)return items.map((id,index)=>foodArt(id,false,s.chopped[index]?3:0)).join('')
  const title=mealTitle(items),recipe=matchingRecipe(items),parts=mainFoods(items)
  const noodles=items.includes(7)
@@ -367,6 +400,7 @@ function plating(items,cooked){
   if(parts[0]===28&&items.includes(10))tile=0
  }
  const soup=tile>=0?[1,5].includes(tile):s.tool===tools[0]&&!noodles&&!parts.some(i=>[25,26,27].includes(i))
+ if(soup&&inBowl!==undefined)return servedSoup(items,parts,title,inBowl)
  let style='',layers=''
  if(tile>=0)style=mealTile(tile)
  else{
