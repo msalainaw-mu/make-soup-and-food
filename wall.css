@@ -1,4 +1,18 @@
 .wishEntry{background:linear-gradient(120deg,#fff1a9,#ffcee3)}
+.textTool{background:#ffdfa5}
+#letterForm{color:#513649}
+#letterForm h2{margin:4px auto 12px}
+.letterGrid{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:18px}
+#letterPreview{width:100%;border:0;border-radius:4px;box-shadow:0 4px 10px #76446233}
+#letterWords{font:500 18px Fredoka,sans-serif;width:100%;border:2px solid #956b74;border-radius:12px;padding:10px;resize:vertical;user-select:text;color:inherit;background:white}
+.letterGrid label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.letterGrid input,.letterGrid select{flex:1;min-width:0;cursor:pointer}
+.letterGrid select{font:inherit;padding:5px;border-radius:9px;color:inherit;background:white}
+.letterGrid input[type=color]{height:34px}
+.letterGrid output{width:30px}
+.letterSwatches button{width:26px;height:26px;border:2px solid white;box-shadow:0 1px 3px #42263480;margin:3px;padding:0}
+#letterForm button:disabled{opacity:.5}
+@media(max-width:570px){.letterGrid{display:block}#letterPreview{width:min(36vw,16dvh);margin:0 auto 10px}#letterWords{height:78px}.letterGrid label{margin:4px 0}.letterSwatches button{height:24px;width:24px;margin:2px;padding:0}#letterForm>button{padding:8px;margin:3px}}
 #wishGallery canvas{border:none;border-radius:0;display:block;width:90px}
 #wishWall #placePreview{position:absolute;pointer-events:none;width:var(--noteWidth);opacity:.8}
 #wishWall #placePreview[hidden]{display:none}

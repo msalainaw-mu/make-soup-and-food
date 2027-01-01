@@ -83,7 +83,7 @@ const Wish=(()=>{
   settings()
   const wall=mode==='wall',editing=mode==='edit'
   $('wishWall').dataset.mode=mode
-  $('wallHint').textContent=(state.private?'Private · Only in this browser':'Shared · Visible to all players')+'   ✦   '+(wall?'Pick a paper below or tap a wish.':editing?'Draw or drag stickers onto the paper.':'Tap anywhere on the wall to tape your wish.')
+  $('wallHint').textContent=(state.private?'Private · Only in this browser':'Shared · Visible to all players')+'   ✦   '+(wall?'Pick a paper below or tap a wish.':editing?'Drag words to move them. Tap to edit.':'Tap anywhere on the wall to tape your wish.')
   $('bench').hidden=!editing;$('pinboard').hidden=editing
   if(editing)editor()
   else wallView()
@@ -109,6 +109,7 @@ const Wish=(()=>{
    $('syncStatus').innerHTML=(count?btn('Browse wishes ('+count+')','Wish.browse()'):'')+
     (!state.private?btn('Refresh','Wish.sync()')+'<small>Latest 40 shared wishes</small>':'')
    board.onclick=null;board.onpointermove=null;board.onpointerleave=null
+   board.onpointerdown=board.onpointerup=board.onpointercancel=null
   }else{
    $('wallBottom').innerHTML='<canvas id="little" width="140" height="168"></canvas>'+btn('← Edit','Wish.edit()')+btn('Save picture','Wish.download()')
    draw($('little'),draft)
@@ -123,16 +124,121 @@ const Wish=(()=>{
     marker.style.top=clamp(e.clientY-bounds.top-marker.offsetHeight/2,bounds.height-marker.offsetHeight)+'px'
    }
    board.onpointerleave=()=>marker.hidden=true
-   board.onclick=e=>{
-    if(posting)return
+   const positionWish=e=>{
+    if(posting||mode!=='place'||modal.open)return
     const r=board.getBoundingClientRect(),n=getComputedStyle(board),w=parseFloat(n.getPropertyValue('--noteWidth'))||80
     draft.x=Math.round(1000*clamp((e.clientX-r.left-w/2)/(r.width-w),1))
     draft.y=Math.round(1000*clamp((e.clientY-r.top-w*.6)/(r.height-w*1.2),1))
     if(state.private)tape()
     else pop('Share with all players?','<p>Everyone can see and save this wish. Leave out personal information.</p>'+btn('Tape to shared wall','Wish.tape()','green'))
    }
+   let start
+   board.onpointerdown=e=>{start=e.isPrimary&&e.pointerType==='touch'?e:null}
+   board.onpointercancel=()=>{start=null}
+   board.onpointerup=e=>{
+    if(start&&start.pointerId===e.pointerId&&Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)<12)positionWish(e)
+    start=null
+   }
+   board.onclick=e=>{if(e.pointerType!=='touch')positionWish(e)}
   }
  }
+// Type 4 is a movable text block. Coordinates use the same 400 × 480 paper as the pen.
+const fonts=[
+ ['Rounded','600 SIZEpx Fredoka, sans-serif'],
+ ['Handwriting','SIZEpx "Comic Sans MS", "Comic Sans", cursive'],
+ ['Storybook','bold SIZEpx Georgia, serif'],
+ ['Italic','italic SIZEpx Georgia, serif'],
+ ['Typewriter','bold SIZEpx "Courier New", monospace']
+]
+let typeFace=0,typeSize=32,typeColour=null
+const measure=document.createElement('canvas').getContext('2d')
+function layout(a){
+ const font=fonts[a[4]][1].replace('SIZE',a[5])
+ measure.font=font
+ const rows=[]
+ for(const paragraph of a[6].split('\n')){
+  let row=''
+  for(const word of paragraph.split(/( +)/)){
+   if(row&&measure.measureText(row+word).width>366){
+    rows.push(row.trimEnd());row=''
+   }
+   if(!row&&!word.trim())continue
+   for(const ch of word){
+    if(row&&measure.measureText(row+ch).width>366){rows.push(row);row=''}
+    row+=ch
+   }
+  }
+  rows.push(row.trimEnd())
+ }
+ const step=a[5]*1.24
+ const w=Math.ceil(Math.max(24,...rows.map(row=>measure.measureText(row).width)))
+ const h=Math.ceil(rows.length*step)
+ const x=Math.round(Math.min(393-w/2,Math.max(7+w/2,a[2])))
+ const y=Math.round(Math.min(473-h/2,Math.max(7+h/2,a[3])))
+ return {font,rows,w,h,step,x,y}
+}
+function writeBlock(p,a){
+ const box=layout(a)
+ p.save();p.fillStyle=a[1];p.font=box.font;p.textAlign='center';p.textBaseline='middle'
+ box.rows.forEach((row,i)=>p.fillText(row,box.x,box.y+(i-(box.rows.length-1)/2)*box.step))
+ p.restore()
+}
+function hitText(x,y){
+ return draft.lines.findLastIndex(a=>{
+  if(a[0]!==4)return false
+  const b=layout(a)
+  return Math.abs(x-b.x)<=b.w/2+5&&Math.abs(y-b.y)<=b.h/2+5
+ })
+}
+const history=[]
+function remember(){history.push(draft.lines.slice());if(history.length>80)history.shift()}
+function fits(lines){return lines.length<=400&&new TextEncoder().encode(JSON.stringify(lines)).length<40800}
+function textBox(index=-1){
+ if(gesture||mode!=='edit')return
+ const a=draft.lines[index]||[4,typeColour||inks[ink],200,240,typeFace,typeSize,'']
+ modal.innerHTML=`<form id="letterForm">
+ <h2>${index<0?'Write your wish':'Edit your words'}</h2>
+ <div class="letterGrid"><canvas id="letterPreview" width="400" height="480" aria-label="Wish preview"></canvas>
+ <div><textarea id="letterWords" aria-label="Wish text" maxlength="180" rows="4" placeholder="I wish for…" spellcheck="false" autocomplete="off"></textarea>
+ <label>Font <select id="letterFont">${fonts.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')}</select></label>
+ <label>Size <input type="range" id="letterSize" min="14" max="64"><output id="letterValue"></output></label>
+ <label>Colour <input type="color" id="letterInk" aria-label="Text colour"></label>
+ <div class="letterSwatches">${inks.map((c,i)=>'<button type="button" aria-label="Choose '+['brown','red','orange','yellow','green','blue','purple','pink'][i]+'" style="background:'+c+'"></button>').join('')}</div>
+ </div></div>
+ <small id="letterHelp" role="status"></small>
+ <button type="submit" id="applyText" class="green">${index<0?'Add text':'Save changes'}</button>
+ ${index<0?'':'<button id="removeText" type="button" class="red">Remove</button>'}
+ <button type="button" onclick="modal.close()">Cancel</button></form>`
+ const words=$('letterWords'),font=$('letterFont'),size=$('letterSize'),colour=$('letterInk')
+ words.value=a[6];font.value=a[4];size.value=a[5];colour.value=a[1]
+ function update(){
+  const block=[4,colour.value,a[2],a[3],+font.value,+size.value,words.value.replace(/\t/g,' ')]
+  const box=layout(block)
+  block[2]=box.x;block[3]=box.y
+  const next=draft.lines.slice()
+  next.splice(index<0?next.length:index,1,block)
+  const error=box.h>466?'Use a smaller size or fewer words.':!fits(next)?'Paper full. Undo a stroke first.':''
+  $('applyText').disabled=!!error||!block[6].trim()
+  $('letterValue').textContent=size.value
+  $('letterHelp').textContent=error||'Drag words on the paper to move them. Tap to edit.'
+  draw($('letterPreview'),{paper:draft.paper,lines:next})
+  return next
+ }
+ $('letterForm').oninput=update
+ modal.querySelectorAll('.letterSwatches button').forEach((b,i)=>b.onclick=()=>{colour.value=inks[i];update()})
+ function done(next){
+  remember();draft.lines=next;tool=0;modal.close();editor()
+ }
+ if(index>=0)$('removeText').onclick=()=>done(draft.lines.filter((_,i)=>i!==index))
+ $('letterForm').onsubmit=e=>{
+  e.preventDefault()
+  const next=update()
+  if($('applyText').disabled)return
+  typeFace=+font.value;typeSize=+size.value;typeColour=colour.value
+  done(next)
+ }
+ modal.showModal();update();words.focus()
+}
 function draw(c,w){
  const g=c.getContext('2d'),scale=c.width/400
  g.setTransform(scale,0,0,scale,0,0)
@@ -153,7 +259,7 @@ function draw(c,w){
  for(const a of w.lines){
   p.globalCompositeOperation=a[0]===2?'destination-out':'source-over'
   p.globalAlpha=a[0]===0?.78:1
-  if(a[0]===3){
+  if(a[0]===4){writeBlock(p,a)}else if(a[0]===3){
    p.textAlign='center';p.textBaseline='middle';p.font='60px "Segoe UI Emoji",sans-serif';p.fillText(stickers[a[1]],a[2],a[3])
   }else{
    p.lineWidth=[4,10,32][a[0]];p.strokeStyle=inks[a[1]]
@@ -165,12 +271,12 @@ function draw(c,w){
  g.drawImage(layer,0,0,400,480)
 }
 function begin(paper){
- draft={paper,lines:[]};edit()
+ history.length=0;draft={paper,lines:[]};edit()
 }
 function edit(){mode='edit';render()}
 function editor(){
  $('bench').innerHTML='<canvas id="wishPaper" width="600" height="720" aria-label="Draw a wish"></canvas>'
- $('wallBottom').innerHTML=`<section class="wPens"><b>Stationery</b><div>${['Pencil','Pen','Eraser'].map((t,i)=>btn(t,'Wish.pen('+i+')',tool===i?'selected':'')).join('')}</div>
+ $('wallBottom').innerHTML=`<section class="wPens"><b>Stationery</b><div>${btn('Aa Text','Wish.textBox()','textTool')}${['Pencil','Pen','Eraser'].map((t,i)=>btn(t,'Wish.pen('+i+')',tool===i?'selected':'')).join('')}</div>
  <div>${inks.map((c,i)=>'<button aria-label="Ink '+['Brown','Red','Orange','Yellow','Green','Blue','Purple','Pink'][i]+'" class="ink '+(ink===i?'chosen':'')+'" style="background:'+c+'" onclick="Wish.colour('+i+')"></button>').join('')}</div></section>
  <section><b>Stickers</b><div id="decalTray">${stickers.map((icon,i)=>'<button data-mark="'+i+'">'+icon+'</button>').join('')}</div></section>
  <section class="wActions">${btn('↶ Undo','Wish.undo()')}${btn('Tape it!','Wish.place()','green')}${btn('Cancel','Wish.cancel()')}</section>`
@@ -185,6 +291,14 @@ function editor(){
   const el=e.currentTarget
   const sticker=el!==c
   const [x,y]=pos(e)
+  const index=sticker?-1:hitText(x,y)
+  if(index>=0){
+   const block=draft.lines[index].slice()
+   const b=layout(block)
+   gesture={id:e.pointerId,index,action:block,dx:x-b.x,dy:y-b.y,ox:e.clientX,oy:e.clientY}
+   el.setPointerCapture(e.pointerId)
+   return
+  }
   const action=sticker?[3,Number(el.dataset.mark),200,240]:[tool,ink,clamp(x,400),clamp(y,480)]
   gesture={id:e.pointerId,sticker,action,ox:e.clientX,oy:e.clientY}
   el.setPointerCapture(e.pointerId)
@@ -197,6 +311,13 @@ function editor(){
  function move(e){
   if(gesture?.id!==e.pointerId)return
   const [x,y]=pos(e),a=gesture.action
+  if(gesture.index!=null){
+   const box=layout(a)
+   a[2]=Math.round(Math.min(393-box.w/2,Math.max(7+box.w/2,x-gesture.dx)))
+   a[3]=Math.round(Math.min(473-box.h/2,Math.max(7+box.h/2,y-gesture.dy)))
+   draw(c,{paper:draft.paper,lines:draft.lines.map((line,i)=>i===gesture.index?a:line)})
+   return
+  }
   if(gesture.sticker){
    const ghost=$('decalGhost')
    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'
@@ -209,27 +330,35 @@ function editor(){
   if(gesture?.id!==e.pointerId)return
   const [x,y]=pos(e)
   let ok=e.type==='pointerup'
+  if(gesture.index!=null){
+   const {index,action,ox,oy}=gesture
+   const moved=Math.hypot(e.clientX-ox,e.clientY-oy)>4
+   if(ok&&moved){move(e);remember();draft.lines[index]=action}
+   gesture=null;draw(c,draft)
+   if(ok&&!moved)textBox(index)
+   return
+  }
   if(gesture.sticker){
    $('decalGhost')?.remove()
    if(Math.hypot(e.clientX-gesture.ox,e.clientY-gesture.oy)<7)gesture.action.splice(2,2,200,240)
    else if(x<0||x>400||y<0||y>480)ok=false
   }
   if(ok){
-   draft.lines.push(gesture.action)
-   if(draft.lines.length>400||JSON.stringify(draft).length>41000){draft.lines.pop();note('Paper full. Undo a stroke or tape this wish.')}
+   remember();draft.lines.push(gesture.action)
+   if(!fits(draft.lines)){history.pop();draft.lines.pop();note('Paper full. Undo a stroke or tape this wish.')}
   }
   gesture=null;draw(c,draft)
  }
  for(const el of [c,...document.querySelectorAll('[data-mark]')]){
   el.onpointerdown=start;el.onpointermove=move;el.onpointerup=end;el.onpointercancel=end;el.onlostpointercapture=end
-  if(el!==c)el.onclick=e=>{if(e.detail===0&&draft.lines.length<400){draft.lines.push([3,+el.dataset.mark,200,240]);draw(c,draft)}}
+  if(el!==c)el.onclick=e=>{if(e.detail===0&&draft.lines.length<400){remember();draft.lines.push([3,+el.dataset.mark,200,240]);draw(c,draft)}}
  }
 }
 function pen(i){tool=i;editor()}
-function colour(i){ink=i;if(tool===2)tool=0;editor()}
-function undo(){draft.lines.pop();draw($('wishPaper'),draft)}
+function colour(i){ink=i;typeColour=inks[i];if(tool===2)tool=0;editor()}
+function undo(){if(!history.length)return;draft.lines=history.pop();draw($('wishPaper'),draft)}
 function place(){
- if(!draft.lines.some(a=>a[0]!==2))return note('Draw or add a sticker first!')
+ if(!draft.lines.some(a=>a[0]!==2))return note('Add text, draw or place a sticker first!')
  mode='place';render();if(!state.private)sync()
 }
 function cancel(){
@@ -316,5 +445,5 @@ async function remove(){
  }catch(e){note(e.message)}
  finally{posting=false;$('wishWall').inert=false}
 }
-return {open,exit,rules,toggle,sync,begin,edit,pen,colour,undo,place,tape,cancel,reset,download,confirmRemoval,remove,browse,discard(){modal.close();stop()}}
+return {open,exit,textBox,rules,toggle,sync,begin,edit,pen,colour,undo,place,tape,cancel,reset,download,confirmRemoval,remove,browse,discard(){modal.close();stop()}}
 })()
